@@ -208,12 +208,119 @@ textarea{width:100%;min-height:240px;border:0;border-radius:12px;background:var(
 .toast{position:absolute;left:50%;top:calc(56px + var(--sat));z-index:30;transform:translate(-50%,-10px);background:light-dark(#1c1c1eeb,#f2f2f7eb);color:var(--bg);font-size:15px;font-weight:600;padding:10px 18px;border-radius:20px;opacity:0;pointer-events:none;transition:opacity .2s,transform .3s var(--ease);white-space:nowrap}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation:none!important}}
+
+/* ===== v2: refined look and motion ===== */
+:root{--tint:light-dark(#2448b8,#8aa6ff);--tint-bg:light-dark(#2448b81a,#8aa6ff29);--hl:light-dark(#dfe7fb,#24345f);
+--round:ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+--card:light-dark(#f5f5f7,#141416);--glass:light-dark(#ffffffb8,#1c1c1eb8);--gborder:light-dark(#0000000f,#ffffff17);
+--shadow:0 10px 30px light-dark(#0000001a,#00000080),0 1px 3px light-dark(#0000000f,#00000066);
+--spring:cubic-bezier(.34,1.32,.5,1);--out:cubic-bezier(.22,1,.36,1)}
+.lt,.nl,.hw,.card .q,.hero b,.cont b,.end h2,.spd,.stats b{font-family:var(--round)}
+.lt{font-size:34px;font-weight:800;letter-spacing:-.01em;margin:6px 4px 14px}
+.scroll{padding-bottom:calc(120px + var(--sab))}
+/* screen transitions */
+#view.in-push{animation:pushIn .42s var(--out) both}
+#view.in-pop{animation:popIn .38s var(--out) both}
+#view.in-fade{animation:fadeIn .22s ease-out both}
+@keyframes pushIn{from{transform:translateX(34%);opacity:0}to{transform:none;opacity:1}}
+@keyframes popIn{from{transform:translateX(-22%);opacity:0}to{transform:none;opacity:1}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* floating glass tab bar with sliding pill */
+.tabs{left:16px;right:16px;bottom:calc(10px + var(--sab));padding:6px;border-radius:30px;border:.5px solid var(--gborder);border-top:.5px solid var(--gborder);background:var(--glass);box-shadow:var(--shadow);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px)}
+.tabs button{height:50px;border-radius:24px;z-index:1;color:var(--label2);font-size:11px;font-weight:600;transition:color .25s}
+.tabs button svg{width:24px;height:24px}
+.tabs button[aria-selected=true]{color:var(--tint)}
+.tabs .ind{position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 12px)/3);border-radius:24px;background:var(--tint-bg);transform:translateX(calc(var(--i,0)*100%));transition:transform .45s var(--spring)}
+.tabs .dot{top:2px}
+/* segmented control with sliding thumb */
+.seg{position:relative;background:var(--card);border-radius:12px;padding:3px}
+.seg::before{content:"";position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/var(--n,3));border-radius:9px;background:light-dark(#fff,#3a3a3c);box-shadow:0 2px 8px #0000001a,0 1px 2px #00000014;transform:translateX(calc(var(--i,0)*100%));transition:transform .4s var(--spring)}
+.seg button{position:relative;z-index:1;height:34px;color:var(--label2);transition:color .2s}
+.seg button[aria-pressed=true]{background:none!important;box-shadow:none!important;color:var(--label)}
+/* lists and cards */
+.list{background:var(--card);border-radius:18px}
+.row{min-height:68px;padding:12px 18px;transition:background .2s}
+.row+.row::before{left:18px}
+.row .h{font-size:17px;letter-spacing:-.01em}
+.row .s{font-size:14px}
+.row .m{font-size:12px;font-weight:600;color:var(--label3);font-variant-numeric:tabular-nums}
+.chev{display:none}
+.pbar{height:3px}
+.cont{background:var(--tint);color:#fff;border-radius:22px;padding:20px;box-shadow:0 12px 28px light-dark(#2448b840,#00000080);transition:transform .2s var(--out)}
+.cont small{color:#ffffffc0;letter-spacing:.01em}
+.cont b{font-size:24px;letter-spacing:-.01em}
+.cont span.s{color:#ffffffc0}
+.cont .pp{background:#fff;color:var(--tint)}
+:root:not([data-theme=light]) .cont{background:light-dark(#2448b8,#2a3f86)}
+.streak{font-size:14px;margin:-6px 4px 18px}
+.streak svg{fill:#f2762e}
+.hero{background:var(--card);border-radius:22px;padding:24px 20px}
+.hero b{font-size:64px;font-weight:800;letter-spacing:-.02em}
+.empty b{font-family:var(--round)}
+/* press feedback */
+.row:active,.cont:active,.btn:active,.tabs button:active,.pl-ic:active,.pill:active,.circ:active,.chips button:active,.step:active{transform:scale(.97)}
+.btn,.pl-ic,.pill,.circ,.chips button,.tabs button{transition:transform .18s var(--out),opacity .18s,background .2s,color .2s}
+.btn{height:54px;border-radius:16px;letter-spacing:-.01em}
+.btn:not(.gray){box-shadow:0 8px 20px light-dark(#2448b833,#00000066)}
+/* reader */
+.nb .t{font-size:16px}
+.rprog{gap:4px;padding:2px 20px 8px}
+.rprog i{height:3px;background:var(--bg3);position:relative;overflow:hidden}
+.rprog i::after{content:"";position:absolute;inset:0;background:var(--tint);transform:scaleX(0);transform-origin:left;transition:transform .45s var(--out)}
+.rprog i.on{background:var(--bg3)}.rprog i.on::after{transform:none}
+.pair{padding:12px 28px 150px}
+.en{font-size:19px;line-height:1.45;font-weight:500;letter-spacing:-.005em;transition:opacity .3s,filter .3s}
+.nl{font-size:30px;line-height:1.5;font-weight:700;letter-spacing:-.015em;position:relative}
+.fsS .nl{font-size:25px}.fsL .nl{font-size:35px}
+.w{position:relative;z-index:1;transition:color .2s}
+.w.cur{background:none}
+.w.sel{background:var(--tint-bg)}
+.glide{position:absolute;left:0;top:0;width:0;height:0;border-radius:9px;background:var(--hl);opacity:0;z-index:0;pointer-events:none;
+  transition:transform .22s var(--out),width .22s var(--out),height .22s var(--out),opacity .2s}
+.glide.on{opacity:1}
+.pair{transition:opacity .35s}
+.reel .pair:not(.vis) .nl,.reel .pair:not(.vis) .en{opacity:.25;transition:opacity .35s}
+.player{position:absolute;left:16px;right:16px;bottom:calc(12px + var(--sab));padding:10px 12px;border-radius:32px;border:.5px solid var(--gborder);border-top:.5px solid var(--gborder);background:var(--glass);box-shadow:var(--shadow);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);z-index:4}
+.screen{position:absolute}
+.big{width:58px;height:58px;border-radius:29px;background:var(--tint);color:#fff;box-shadow:0 8px 18px light-dark(#2448b84d,#00000080);position:relative}
+.big svg{position:absolute;inset:0;margin:auto;transition:transform .3s var(--spring),opacity .2s}
+.big .ic-pause{transform:scale(.4) rotate(-90deg);opacity:0}
+.big.on .ic-play{transform:scale(.4) rotate(90deg);opacity:0}.big.on .ic-pause{transform:none;opacity:1}
+.pill span{background:var(--card)}
+.pl-ic.on{background:var(--tint-bg)}
+/* sheet */
+.sheet{border-radius:28px 28px 0 0;padding:8px 20px calc(20px + var(--sab));transition:transform .5s var(--spring);box-shadow:0 -10px 40px #00000026}
+.sheet.on>*{animation:sheetItem .45s var(--out) both}
+.sheet.on>*:nth-child(3){animation-delay:.03s}.sheet.on>*:nth-child(4){animation-delay:.06s}.sheet.on>*:nth-child(5){animation-delay:.09s}.sheet.on>*:nth-child(6){animation-delay:.12s}
+@keyframes sheetItem{from{opacity:0;transform:translateY(10px)}}
+.scrim{background:#00000059;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+.hw{font-size:34px;font-weight:800;letter-spacing:-.02em}
+.mean{font-size:20px}
+.slow{background:var(--card);color:var(--label)}
+.circ span{background:var(--card)}
+/* toast */
+.toast{border-radius:22px;padding:11px 18px;box-shadow:var(--shadow);transition:opacity .25s,transform .5s var(--spring)}
+/* flashcards */
+.card{background:var(--card);border-radius:28px;perspective:1200px;transition:transform .25s var(--out),opacity .25s}
+.card .q{font-size:44px;font-weight:800;letter-spacing:-.02em}
+.card.flip>*{animation:flipIn .45s var(--out) both}
+.card.flip>*:nth-child(2){animation-delay:.04s}.card.flip>*:nth-child(3){animation-delay:.08s}.card.flip>*:nth-child(4){animation-delay:.12s}.card.flip>*:nth-child(5){animation-delay:.16s}
+@keyframes flipIn{from{opacity:0;transform:translateY(8px) scale(.98)}}
+.card.out-l{transform:translateX(-110%) rotate(-8deg);opacity:0}.card.out-r{transform:translateX(110%) rotate(8deg);opacity:0}.card.out-d{transform:translateY(40px) scale(.94);opacity:0}
+.card.enter{animation:cardIn .4s var(--out) both}
+@keyframes cardIn{from{opacity:0;transform:translateY(24px) scale(.96)}}
+.grade button{border-radius:18px;height:64px;transition:transform .18s var(--out)}
+.grade button:active{transform:scale(.95)}
+.rv-top .pbar{height:5px}
+.listen{animation:pulse2 2.4s ease-in-out infinite}
+@keyframes pulse2{50%{box-shadow:0 0 0 14px var(--tint-bg)}}
+@media(prefers-reduced-motion:reduce){#view[class*=in-],.card,.sheet.on>*{animation:none!important}.glide,.seg::before,.tabs .ind{transition:none!important}}
 </style>
 </head>
 <body>
 <div id="app">
   <div id="view" class="screen"></div>
-  <nav class="tabs" role="tablist">
+  <nav class="tabs" role="tablist"><span class="ind" aria-hidden="true"></span>
     <button role="tab" data-tab="read" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10.3 5.2 7.8 4.5 4 4.5v13c3.8 0 6.3.7 8 2 1.7-1.3 4.2-2 8-2v-13c-3.8 0-6.3.7-8 2zM12 6.5v13"/></svg>Read</button>
     <button role="tab" data-tab="words" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5h11v17l-5.5-4-5.5 4z"/></svg>Words</button>
     <button role="tab" data-tab="review" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="7.5" width="17" height="13" rx="2.5"/><path d="M6.5 4.5h11"/></svg>Review<span class="dot" id="due" hidden>0</span></button>
@@ -305,11 +412,11 @@ function loadVoices(){try{voices=speechSynthesis.getVoices().filter(v=>/^nl/i.te
 try{loadVoices();speechSynthesis.onvoiceschanged=loadVoices}catch(e){}
 const engine=()=>{const t=S.route&&S.route.text;if((S.voice===''||S.voice==='rec')&&hasRec(t))return 'rec';return S.voice==='claude'&&ctts?'claude':'browser'};
 const pickVoice=()=>voices.find(v=>v.name===S.voice)||voices[0]||null;
-function mark(si,ci){document.querySelectorAll('.w.cur').forEach(e=>e.classList.remove('cur'));const p=document.getElementById('p'+si);if(!p)return;
-  if(S.cur!==si){S.cur=si;if(slideNow()!==si)toSlide(si)}if(ci==null)return;let best=null;p.querySelectorAll('.w').forEach(e=>{if(+e.dataset.a<=ci)best=e});if(best)best.classList.add('cur')}
+function mark(si,ci){document.querySelectorAll('.w.cur').forEach(e=>e.classList.remove('cur'));document.querySelectorAll('.glide.on').forEach(g=>{if(!g.closest('#p'+si)){g.classList.remove('on');g._w=null}});const p=document.getElementById('p'+si);if(!p)return;
+  if(S.cur!==si){S.cur=si;if(slideNow()!==si)toSlide(si)}if(ci==null)return;let best=null;p.querySelectorAll('.w').forEach(e=>{if(+e.dataset.a<=ci)best=e});if(best){best.classList.add('cur');const g=p.querySelector('.glide');if(g&&g._w!==best){const first=!g.classList.contains('on');g._w=best;if(first)g.style.transition='opacity .2s';g.style.transform=`translate(${best.offsetLeft-4}px,${best.offsetTop+2}px)`;g.style.width=best.offsetWidth+8+'px';g.style.height=best.offsetHeight-4+'px';g.classList.add('on');if(first){void g.offsetWidth;g.style.transition=''}}}}
 let tick=null,gapT=null;
 function stopAll(){const was=S.engine;S.playing=false;S.cur=null;clearInterval(tick);clearTimeout(gapT);cancelAnimationFrame(raf);if(AU){AU.pause();AU.onended=null}try{speechSynthesis.cancel()}catch(e){}try{if(ctts&&was==='claude')ctts.stop()}catch(e){}document.querySelectorAll('.w.cur').forEach(e=>e.classList.remove('cur'));playBtn()}
-function playBtn(){const b=$('#play');if(b){b.innerHTML=S.playing?I.pause:I.play;b.setAttribute('aria-label',S.playing?'Pause':'Play')}}
+function playBtn(){const b=$('#play');if(b){b.classList.toggle('on',S.playing);b.setAttribute('aria-label',S.playing?'Pause':'Play')}if(!S.playing)document.querySelectorAll('.glide').forEach(g=>g.classList.remove('on'))}
 function playFrom(i){const t=S.route&&S.route.text;if(!t)return;stopAll();S.playing=true;S.engine=engine();playBtn();const only=S.mode==='one'||S.loop;
   if(S.engine==='rec')return speakA(i);
   if(S.engine==='claude'){const lines=(only?[t.s[i]]:t.s.slice(i)).map((p,k)=>({text:p[0],language:'nl',id:String(i+k)}));S.clIdx=i;S.at=i;mark(i,0);
@@ -354,15 +461,19 @@ function sayWord(w,r){try{if(engine()==='claude'){ctts.speak([{text:w,language:'
 
 /* ---------- shell ---------- */
 function badges(){const d=Object.values(S.words).filter(c=>(c.due||0)<=now()).length;const b=$('#due');b.textContent=d;b.hidden=!d}
-function setTab(t){if(S.tab===t&&!S.route){const sc=$('.scroll');if(sc)sc.scrollTo({top:0,behavior:reduce?'auto':'smooth'});return}stopAll();S.tab=t;S.route=null;render()}
-function open(route){stopAll();S.route=route;render()}
-function close(){stopAll();S.route=null;render()}
-function render(){closeSheet();document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===S.tab));badges();
+function setTab(t){if(S.tab===t&&!S.route){const sc=$('.scroll');if(sc)sc.scrollTo({top:0,behavior:reduce?'auto':'smooth'});return}stopAll();S.tab=t;S.route=null;render('fade')}
+function open(route){stopAll();S.route=route;render('push')}
+function close(){stopAll();S.route=null;render('pop')}
+function render(anim){closeSheet();document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===S.tab));$('.tabs').style.setProperty('--i',['read','words','review'].indexOf(S.tab));badges();
   const v=$('#view');const r=S.route;$('#app').classList.toggle('hide-tabs',!!r);
   if(r&&r.name==='reader')v.innerHTML=readerHTML(r.text);else if(r&&r.name==='add')v.innerHTML=addHTML();else if(r&&r.name==='session')v.innerHTML=sessionHTML();
   else v.innerHTML=S.tab==='read'?libHTML():S.tab==='words'?wordsHTML():reviewHTML();
   const sc=v.querySelector('.scroll'),nb=v.querySelector('.nb.line');if(sc&&nb)sc.addEventListener('scroll',()=>nb.classList.toggle('shadow',sc.scrollTop>30),{passive:true});
+  v.classList.remove('in-push','in-pop','in-fade');if(anim&&!reduce){void v.offsetWidth;v.classList.add('in-'+anim)}syncSegs(v);
   if(r&&r.name==='reader')bindReel(r);if(r&&r.name==='session')setTimeout(autoSay,150)}
+function syncSeg(s){const b=[...s.children];s.style.setProperty('--n',b.length);s.style.setProperty('--i',Math.max(0,b.findIndex(x=>x.getAttribute('aria-pressed')==='true')))}
+function syncSegs(root){root.querySelectorAll('.seg').forEach(syncSeg)}
+new MutationObserver(ms=>{for(const m of ms){if(m.type==='attributes'){const s=m.target.parentElement;if(s&&s.classList.contains('seg'))syncSeg(s)}}}).observe(document.body,{attributes:true,attributeFilter:['aria-pressed'],subtree:true});
 const nav=(title,rr='')=>`<div class="nb line"><div class="l"></div><div class="t">${esc(title)}</div><div class="r">${rr}</div></div>`;
 
 /* ---------- library ---------- */
@@ -384,12 +495,12 @@ function readerHTML(t){const n=t.s.length;
   return `<div class="nb"><div class="l"><button class="nbtn" data-act="close" aria-label="Back to Read">${I.back}<span>Read</span></button></div><div class="t on" lang="nl">${esc(t.title)}</div><div class="r"><button class="nbtn" data-act="settings" aria-label="Display and audio settings">${I.aa}</button></div></div>
   <div class="rprog" aria-hidden="true">${t.s.map(()=>'<i></i>').join('')}</div>
   <div class="reel ${transCls()} fs${S.fs}" id="reel">
-  ${t.s.map((p,i)=>`<section class="pair" id="p${i}" aria-label="Sentence ${i+1}"><p class="en">${esc(p[1])}</p><p class="nl" lang="nl">${toks(p[0]).map(k=>k.w?`<span class="w${S.words[wid((lookup(k.t,t)||{}).lemma||k.t)]?' saved':''}" data-a="${k.a}" data-s="${i}" role="button" tabindex="0">${esc(k.t)}</span>`:esc(k.t)).join('')}</p></section>`).join('')}
+  ${t.s.map((p,i)=>`<section class="pair" id="p${i}" aria-label="Sentence ${i+1}"><p class="en">${esc(p[1])}</p><p class="nl" lang="nl"><span class="glide" aria-hidden="true"></span>${toks(p[0]).map(k=>k.w?`<span class="w${S.words[wid((lookup(k.t,t)||{}).lemma||k.t)]?' saved':''}" data-a="${k.a}" data-s="${i}" role="button" tabindex="0">${esc(k.t)}</span>`:esc(k.t)).join('')}</p></section>`).join('')}
   <section class="pair"><div class="end"><h2 lang="nl">Goed gedaan!</h2><p>You read all ${n} sentences. Words you saved are waiting in Words.</p>
    <button class="btn" data-act="again">Read again</button><button class="btn gray" data-act="toReview">Review words</button>${t.mine?'<button class="btn gray" data-act="deltext" style="color:var(--red)">Delete this text</button>':''}
    ${!voices.length&&!ctts?'<p class="note">No Dutch voice is installed on this device. On iPhone, add one in Settings → Accessibility → Spoken Content → Voices → Dutch.</p>':''}</div></section></div>
   <div class="player"><div class="l"><button class="pill" data-act="speed" aria-label="Playback speed"><span id="spdl">${fmt(S.rate)}</span></button></div>
-   <div class="c"><button class="pl-ic" data-act="prev" aria-label="Previous sentence">${I.up}</button><button class="big" id="play" aria-label="Play">${I.play}</button><button class="pl-ic" data-act="next" aria-label="Next sentence">${I.down}</button></div>
+   <div class="c"><button class="pl-ic" data-act="prev" aria-label="Previous sentence">${I.up}</button><button class="big" id="play" aria-label="Play">${I.play.replace('<svg','<svg class="ic-play"')}${I.pause.replace('<svg','<svg class="ic-pause"')}</button><button class="pl-ic" data-act="next" aria-label="Next sentence">${I.down}</button></div>
    <div class="r"><button class="pl-ic sm${S.loop?' on':''}" data-act="loop" aria-pressed="${S.loop}" aria-label="Repeat this sentence">${I.loop}</button>${enPill()}</div></div>`}
 const transCls=()=>S.trans==='hide'?'noen':S.trans==='blur'?'blur':'';
 const enPill=()=>`<button class="pill${S.trans!=='hide'?' on':''}" data-act="en" aria-label="Translation: ${S.trans}"><span>${S.trans==='show'?'EN':S.trans==='blur'?'Blur':'Off'}</span></button>`;
@@ -397,15 +508,15 @@ function slideNow(){const r=$('#reel');return r?Math.round(r.scrollTop/r.clientH
 let autoAt=0;
 function toSlide(i,smooth=true){const r=$('#reel');if(!r)return;const el=r.children[Math.min(i,r.children.length-1)];if(!el)return;autoAt=performance.now();r.scrollTo({top:el.offsetTop,behavior:smooth&&!reduce?'smooth':'auto'})}
 function bindReel(rt){const r=$('#reel'),t=rt.text,bars=[...document.querySelectorAll('.rprog i')];let tm=null;
-  const upd=()=>{const i=slideNow();[i,i+1].forEach(x=>{const k=akey(t,x);if(k)getBuf(k).catch(()=>{})});bars.forEach((b,k)=>b.classList.toggle('on',k<=i));setProg(t.id,Math.min(i,t.s.length-1),t.s.length)};
+  const upd=()=>{const i=slideNow();[...r.children].forEach((c,k)=>c.classList.toggle('vis',k===i));[i,i+1].forEach(x=>{const k=akey(t,x);if(k)getBuf(k).catch(()=>{})});bars.forEach((b,k)=>b.classList.toggle('on',k<=i));setProg(t.id,Math.min(i,t.s.length-1),t.s.length)};
   r.addEventListener('scroll',()=>{clearTimeout(tm);tm=setTimeout(()=>{upd();if(S.playing&&performance.now()-autoAt>900&&S.cur!=null&&slideNow()!==S.cur)stopAll()},120)},{passive:true});
-  const start=rt.start||0;if(start)requestAnimationFrame(()=>{toSlide(start,false);upd()});else bars.forEach((b,k)=>b.classList.toggle('on',k===0))}
+  const start=rt.start||0;if(start)requestAnimationFrame(()=>{toSlide(start,false);upd()});else upd()}
 
 /* ---------- add text ---------- */
 function addHTML(){return `<div class="nb"><div class="l"><button class="nbtn" data-act="close">Cancel</button></div><div class="t on">Add a text</div><div class="r"><button class="nbtn" data-act="doAdd" id="doAdd" style="font-weight:600"${sample?'':' disabled'}>Create</button></div></div>
   <div class="scroll" style="padding-top:8px"><input class="tin" id="addTitle" placeholder="Title (optional)" aria-label="Title">
   <textarea id="addBody" lang="nl" placeholder="Paste Dutch text here (up to 2,000 characters)" aria-label="Dutch text">${esc(LS.get('dl.draft',''))}</textarea>
-  <p class="note" id="addMsg">${sample?'Claude splits it into sentences and adds an English translation, a CEFR level and the meaning of every word. Takes about 30 seconds.':'Adding texts needs Claude, so it only works in the online version on claude.ai. Everything else here works offline.'}</p></div>`}
+  <p class="note" id="addMsg">${sample?'Claude splits it into sentences and adds an English translation, a CEFR level and the meaning of every word. Takes about 30 seconds.':'This works when the app is opened on claude.ai.'}</p></div>`}
 async function addText(){const body=$('#addBody').value.trim().slice(0,2000),title=$('#addTitle').value.trim(),msg=$('#addMsg'),b=$('#doAdd');if(!body){msg.textContent='Paste some Dutch text first.';return}
   b.disabled=true;b.textContent='Creating…';msg.textContent='Translating…';
   try{const r=await sample.json(`You are a Dutch teacher. Here is a Dutch text:
@@ -452,7 +563,7 @@ function sessionHTML(){const id=RS.q.find(x=>S.words[x]);const c=id&&S.words[id]
   const q=S.dir==='nl'?`<div class="q" lang="nl">${esc(c.lemma)}</div>`:S.dir==='en'?`<div class="q sm">${esc(c.en)}</div>`:`<span class="listen" data-act="sayc" data-say="${esc(c.lemma)}">${I.spk}</span>`;
   const a=`<div class="q" lang="nl">${esc(c.lemma)}</div><div class="a">${esc(c.en)}</div>${c.ja?`<div class="exen">${esc(c.ja)}</div>`:''}${c.ex?`<div class="ex" lang="nl">${hlEx(c)}</div><div class="exen">${esc(c.exEn||'')}</div>`:''}<div class="hint">Tap to hear it again</div>`;
   const nx=IV[Math.min((c.box||0)+1,IV.length-1)];
-  return top+`<button class="card${RS.flip?' flip':''}" data-act="${RS.flip||S.dir==='ear'?'sayc':'flip'}" data-say="${esc(c.lemma)}">${RS.flip?a:q+`<div class="hint">${S.dir==='ear'?'Listen, then say what it means':'Tap Show answer when you know it'}</div>`}</button>
+  return top+`<button class="card${RS.flip?' flip':RS.anim?' enter':''}" data-act="${RS.flip||S.dir==='ear'?'sayc':'flip'}" data-say="${esc(c.lemma)}">${RS.flip?a:q+`<div class="hint">${S.dir==='ear'?'Listen, then say what it means':'Tap Show answer when you know it'}</div>`}</button>
   ${RS.flip?`<div class="grade"><button class="g0" data-g="0">Again<small>10 min</small></button><button class="g1" data-g="1">Hard<small>1 day</small></button><button class="g2" data-g="2">Good<small>${nx} day${nx===1?'':'s'}</small></button></div>`:`<div class="showa"><button class="btn" data-act="flip">Show answer</button></div>`}`}
 function autoSay(){if(!S.auto||!RS)return;const id=RS.q.find(x=>S.words[x]);if(!id)return;if(S.dir==='ear'?!RS.flip:RS.flip||S.dir==='nl')sayWord(S.words[id].lemma)}
 function hlEx(c){const f=(c.w||c.lemma).toLowerCase();return toks(c.ex).map(k=>k.w&&k.t.toLowerCase()===f?`<span style="color:var(--tint)">${esc(k.t)}</span>`:esc(k.t)).join('')}
@@ -462,7 +573,7 @@ function grade(g){const id=RS.q.find(x=>S.words[x]);if(!id)return;const c={...S.
 
 /* ---------- sheets ---------- */
 const sheetOpen=()=>$('#sheet').classList.contains('on');
-function showSheet(html){const s=$('#sheet');s.innerHTML='<div class="grab" aria-hidden="true"></div>'+html;s.classList.add('on');$('#scrim').classList.add('on')}
+function showSheet(html){const s=$('#sheet');const was=s.classList.contains('on');s.innerHTML='<div class="grab" aria-hidden="true"></div>'+html;syncSegs(s);if(was){s.classList.remove('on');void s.offsetWidth}s.classList.add('on');$('#scrim').classList.add('on')}
 function closeSheet(){const s=$('#sheet');if(!s.classList.contains('on'))return;s.classList.remove('on');$('#scrim').classList.remove('on');S.ws=null;document.querySelectorAll('.w.sel').forEach(e=>e.classList.remove('sel'))}
 function paintWord(){const x=S.ws;if(!x)return;const id=wid(x.lemma),saved=!!S.words[id];
   showSheet(`<div class="sh-head"><div class="tx"><div class="hw" lang="nl">${esc(x.form)}</div>${x.lemma.toLowerCase()!==x.form.toLowerCase()?`<div class="lem">Dictionary form: <span lang="nl">${esc(x.lemma)}</span></div>`:''}</div>
@@ -551,7 +662,7 @@ document.addEventListener('click',e=>{if(e.target.id==='scrim')return closeSheet
   if(d.preset)return setRate(+d.preset);
   if(d.set){const k=d.set,v=k==='gap'?+d.val:d.val;if(k==='trans')return setTrans(v);S[k]=v;LS.set('dl.'+k,v);document.querySelectorAll(`[data-set=${k}]`).forEach(b=>b.setAttribute('aria-pressed',b===T));
     if(k==='fs'){const r=$('#reel');if(r){r.classList.remove('fsS','fsM','fsL');r.classList.add('fs'+v)}}return}
-  if(d.g)return grade(+d.g);
+  if(d.g){const c=$('.card'),g=+d.g;if(c&&!reduce){c.classList.add(g===2?'out-r':g===0?'out-l':'out-d');RS.anim=1;setTimeout(()=>grade(g),200)}else grade(g);return}
   if(T.classList.contains('w')){const t=S.route.text,si=+d.s,g=lookup(T.textContent,t);document.querySelectorAll('.w.sel').forEach(x=>x.classList.remove('sel'));
     S.ws={form:T.textContent,lemma:g?g.lemma:T.textContent,en:g?g.en:'',ja:'',ex:t.s[si][0],exEn:t.s[si][1],src:t.title,rec:akey(t,si)?[si,+d.a]:null};paintWord();T.classList.add('sel');if(S.ws.rec)sayRecWord(t,si,+d.a);else sayWord(T.textContent);if(!g)ask(true);return}
   if(d.word){const c=S.words[d.word];if(c){S.ws={form:c.lemma,lemma:c.lemma,en:c.en,ja:c.ja||'',ex:c.ex,exEn:c.exEn,fixed:true,fromList:true};paintWord()}return}
