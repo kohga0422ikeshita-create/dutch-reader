@@ -328,11 +328,28 @@ function speakA(i){const t=S.route&&S.route.text;if(!S.playing||!t)return;if(i>=
   mark(i,0);const loop=()=>{if(!S.playing)return;const ms=AU.currentTime*1000;let c=0;for(const [ci,st] of tm.w){if(st<=ms+40)c=ci;else break}mark(i,c);raf=requestAnimationFrame(loop)};
   AU.onended=()=>{cancelAnimationFrame(raf);if(!S.playing)return;if(S.loop){gapT=setTimeout(()=>speakA(i),S.gap*1000+300);return}if(S.mode==='one'){stopAll();return}gapT=setTimeout(()=>speakA(i+1),S.gap*1000)};
   AU.play().then(()=>{raf=requestAnimationFrame(loop)}).catch(()=>{S.engine='browser';speakB(i,S.mode==='one'||S.loop)})}
-// play just one word out of the recorded sentence
+// play just one word out of the recorded sentence: decode the sentence, cut the word at the quietest point
+// before the next word, and play only that slice (no bleed into the next word, pitch kept when slow)
+const BUF={};let actx=null,WA=null;
+const SILENT='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
+function unlockAudio(){if(!WA){WA=new Audio(SILENT);WA.preload='auto'}try{if(WA.paused&&!WA._u){WA._u=1;WA.play().catch(()=>{})}}catch(e){}}
+function getBuf(k){if(BUF[k])return BUF[k];if(!actx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return Promise.reject();actx=new C()}
+  return BUF[k]=fetch('audio/'+k+'.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((res,rej)=>actx.decodeAudioData(b,res,rej))).catch(e=>{delete BUF[k];throw e})}
+function quiet(d,sr,t0,t1){const f=Math.max(1,Math.round(sr*.012)),hop=Math.max(1,f>>1);let s0=Math.max(0,Math.round(t0*sr)),s1=Math.min(d.length-f,Math.round(t1*sr));let best=s0,bv=Infinity;
+  for(let s=s0;s<=s1;s+=hop){let e=0;for(let i=s;i<s+f;i++)e+=d[i]*d[i];if(e<bv){bv=e;best=s+(f>>1)}}return best}
+function wavBlob(d,sr,a,b){const fi=Math.round(sr*.006),fo=Math.round(sr*.02),pad=Math.round(sr*.08),n=b-a+pad,buf=new ArrayBuffer(44+n*2),v=new DataView(buf);
+  const ws=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};ws(0,'RIFF');v.setUint32(4,36+n*2,true);ws(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);ws(36,'data');v.setUint32(40,n*2,true);
+  for(let i=0;i<b-a;i++){let x=d[a+i];if(i<fi)x*=i/fi;if(i>b-a-fo)x*=Math.max(0,(b-a-i)/fo);v.setInt16(44+i*2,Math.max(-1,Math.min(1,x))*32767,true)}return new Blob([buf],{type:'audio/wav'})}
+let wurl=null;
 function sayRecWord(t,si,a,slow){const k=akey(t,si);if(!k)return false;const w=AUD[k].w;const j=w.findIndex(x=>x[0]===a);if(j<0)return false;
-  const st=w[j][1]/1000,en=(w[j+1]?w[j+1][1]:AUD[k].d)/1000;stopAll();if(!AU)AU=new Audio();AU.src='audio/'+k+'.mp3';AU.playbackRate=slow?.6:1;
-  const go=()=>{AU.currentTime=Math.max(0,st-.02);AU.play().catch(()=>{});const chk=()=>{if(AU.currentTime>=en+.03||AU.paused){AU.pause();return}raf=requestAnimationFrame(chk)};raf=requestAnimationFrame(chk)};
-  if(AU.readyState>=1)go();else AU.addEventListener('loadedmetadata',go,{once:true});return true}
+  stopAll();unlockAudio();const st=w[j][1]/1000,nx=w[j+1]?w[j+1][1]/1000:null;
+  getBuf(k).then(B=>{const d=B.getChannelData(0),sr=B.sampleRate;
+    const s0=j===0?0:quiet(d,sr,Math.max(0,st-.12),st+.02);
+    const s1=nx==null?d.length:quiet(d,sr,Math.max(st+.08,nx-.16),nx+.01);
+    if(wurl)URL.revokeObjectURL(wurl);wurl=URL.createObjectURL(wavBlob(d,sr,s0,Math.max(s0+1,s1)));
+    WA.pause();WA.src=wurl;WA.playbackRate=slow?.6:1;try{WA.preservesPitch=true;WA.webkitPreservesPitch=true}catch(e){}WA.play().catch(()=>{})
+  }).catch(()=>sayWord(t.s[si][0].slice(a).match(WRE)?.[0]||'',slow?.55:0));return true}
 function sayWord(w,r){try{if(engine()==='claude'){ctts.speak([{text:w,language:'nl'}],{rate:Math.min(1.5,Math.max(.7,r||S.rate))}).catch(()=>{});return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(w);u.lang='nl-NL';const v=pickVoice();if(v)u.voice=v;u.rate=r||Math.min(S.rate,.9);speechSynthesis.speak(u)}catch(e){}}
 
 /* ---------- shell ---------- */
@@ -380,7 +397,7 @@ function slideNow(){const r=$('#reel');return r?Math.round(r.scrollTop/r.clientH
 let autoAt=0;
 function toSlide(i,smooth=true){const r=$('#reel');if(!r)return;const el=r.children[Math.min(i,r.children.length-1)];if(!el)return;autoAt=performance.now();r.scrollTo({top:el.offsetTop,behavior:smooth&&!reduce?'smooth':'auto'})}
 function bindReel(rt){const r=$('#reel'),t=rt.text,bars=[...document.querySelectorAll('.rprog i')];let tm=null;
-  const upd=()=>{const i=slideNow();bars.forEach((b,k)=>b.classList.toggle('on',k<=i));setProg(t.id,Math.min(i,t.s.length-1),t.s.length)};
+  const upd=()=>{const i=slideNow();[i,i+1].forEach(x=>{const k=akey(t,x);if(k)getBuf(k).catch(()=>{})});bars.forEach((b,k)=>b.classList.toggle('on',k<=i));setProg(t.id,Math.min(i,t.s.length-1),t.s.length)};
   r.addEventListener('scroll',()=>{clearTimeout(tm);tm=setTimeout(()=>{upd();if(S.playing&&performance.now()-autoAt>900&&S.cur!=null&&slideNow()!==S.cur)stopAll()},120)},{passive:true});
   const start=rt.start||0;if(start)requestAnimationFrame(()=>{toSlide(start,false);upd()});else bars.forEach((b,k)=>b.classList.toggle('on',k===0))}
 
@@ -536,7 +553,7 @@ document.addEventListener('click',e=>{if(e.target.id==='scrim')return closeSheet
     if(k==='fs'){const r=$('#reel');if(r){r.classList.remove('fsS','fsM','fsL');r.classList.add('fs'+v)}}return}
   if(d.g)return grade(+d.g);
   if(T.classList.contains('w')){const t=S.route.text,si=+d.s,g=lookup(T.textContent,t);document.querySelectorAll('.w.sel').forEach(x=>x.classList.remove('sel'));
-    S.ws={form:T.textContent,lemma:g?g.lemma:T.textContent,en:g?g.en:'',ja:'',ex:t.s[si][0],exEn:t.s[si][1],src:t.title,rec:akey(t,si)?[si,+d.a]:null};paintWord();T.classList.add('sel');if(!g)ask(true);return}
+    S.ws={form:T.textContent,lemma:g?g.lemma:T.textContent,en:g?g.en:'',ja:'',ex:t.s[si][0],exEn:t.s[si][1],src:t.title,rec:akey(t,si)?[si,+d.a]:null};paintWord();T.classList.add('sel');if(S.ws.rec)sayRecWord(t,si,+d.a);else sayWord(T.textContent);if(!g)ask(true);return}
   if(d.word){const c=S.words[d.word];if(c){S.ws={form:c.lemma,lemma:c.lemma,en:c.en,ja:c.ja||'',ex:c.ex,exEn:c.exEn,fixed:true,fromList:true};paintWord()}return}
 });
 document.addEventListener('keydown',e=>{const tg=e.target.tagName;
