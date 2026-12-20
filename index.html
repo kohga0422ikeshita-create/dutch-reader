@@ -490,7 +490,7 @@ new MutationObserver(ms=>{for(const m of ms){if(m.type==='attributes'){const s=m
 const nav=(title,rr='')=>`<div class="nb line"><div class="l"></div><div class="t">${esc(title)}</div><div class="r">${rr}</div></div>`;
 
 /* ---------- library ---------- */
-function libHTML(){const lv=[['A1','A1'],['A2','A2'],['mine','My texts']];const list=allTexts().filter(t=>S.level==='mine'?t.mine:t.level===S.level&&!t.mine);
+function libHTML(){const lv=[...['A1','A2','B1','B2','C1'].filter(l=>BUILTIN.some(t=>t.level===l)).map(l=>[l,l]),['mine','My texts']];const list=allTexts().filter(t=>S.level==='mine'?t.mine:t.level===S.level&&!t.mine);
   const recent=allTexts().filter(t=>S.prog[t.id]&&!S.prog[t.id].done&&S.prog[t.id].i>0).sort((a,b)=>S.prog[b.id].at-S.prog[a.id].at)[0];
   const st=streak(),td=S.days[today()]||{s:0,r:0};
   return nav('Read',`<button class="nbtn" data-act="add" aria-label="Add a text">${I.plus}</button>`)+`<div class="scroll"><h1 class="lt">Read</h1>
@@ -499,7 +499,7 @@ function libHTML(){const lv=[['A1','A1'],['A2','A2'],['mine','My texts']];const 
   <div class="seg" role="group" aria-label="Level">${lv.map(([k,l])=>`<button data-lv="${k}" aria-pressed="${S.level===k}">${l}</button>`).join('')}</div>
   ${list.length?`<div class="list">${list.map(rowText).join('')}</div>`:''}
   ${S.level==='mine'?(list.length?'':`<div class="empty">${I.book}<b>No texts of your own yet</b>Paste a Dutch article or story and it is split into sentences with an English translation and word meanings.</div>`)+`<button class="btn gray" data-act="add" style="margin-top:8px">${I.plus}Add a text</button>`
-   :`<p class="note">${S.level==='A1'?'A1: everyday topics in short sentences.':'A2: past tenses and slightly longer sentences.'} All texts were written for this app in natural Dutch.</p>`}</div>`}
+   :`<p class="note">${({A1:'A1: everyday topics in short sentences.',A2:'A2: past tenses and slightly longer sentences.',B1:'B1: opinions, plans and stories in connected sentences.',B2:'B2: longer texts on society and culture, with complex sentences.'})[S.level]||''} All texts were written for this app in natural Dutch.</p>`}</div>`}
 function rowText(t){const p=S.prog[t.id];const pct=p?Math.round((p.i+1)/t.s.length*100):0;
   return `<button class="row" data-open="${esc(t.id)}"><div class="tx"><span class="h" lang="nl">${esc(t.title)}</span><span class="s">${esc(t.en||'')} · ${esc(t.kind||'')}</span>${p&&!p.done&&p.i>0?`<span class="pbar"><i style="width:${pct}%"></i></span>`:''}</div><span class="m">${t.s.length} sentences</span>${p&&p.done?I.check:I.chev}</button>`}
 
