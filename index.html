@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<title>Dutch Reader</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dutch Reader">
+
+<meta name="claude:search" content="A personal Dutch reading app laid out like an iPhone app: a library of short Dutch stories by CEFR level (A1, A2), a reel-style reader showing one sentence per screen with its English translation, tap-a-word meanings in a bottom sheet, a saved word list and spaced-repetition flashcards. Sentences are read aloud with the current word highlighted, karaoke style.">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#000000);
+--bg2:light-dark(#f2f2f7,#1c1c1e);
+--bg3:light-dark(#e5e5ea,#2c2c2e);
+--label:light-dark(#000000,#ffffff);
+--label2:light-dark(#3c3c4399,#ebebf599);
+--label3:light-dark(#3c3c434d,#ebebf54d);
+--sep:light-dark(#3c3c4336,#54545899);
+--tint:light-dark(#e8590c,#ff8a3d);
+--tint-bg:light-dark(#e8590c1f,#ff8a3d2e);
+--hl:light-dark(#ffe0c7,#5a3418);
+--red:light-dark(#d70015,#ff6961);--yellow:light-dark(#a05a00,#ffd60a);--green:light-dark(#248a3d,#30d158);
+--ease:cubic-bezier(.32,.72,0,1);
+--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--label);font:17px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+svg{display:block}
+:focus-visible{outline:2px solid var(--tint);outline-offset:2px;border-radius:10px}
+::selection{background:var(--tint-bg)}
+#app{position:relative;height:100%;max-width:440px;margin:auto;overflow:hidden;background:var(--bg)}
+@media(min-width:600px){body{background:var(--bg2)}#app{height:min(100%,932px);top:50%;transform:translateY(-50%);border-radius:28px;box-shadow:0 0 0 1px var(--sep),0 24px 60px #0000002e}}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--bg)}
+.scroll{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0 16px calc(96px + var(--sab))}
+.nb{flex:none;height:calc(44px + var(--sat));padding:var(--sat) 8px 0;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;position:relative;z-index:3;background:var(--bg)}
+.nb.line::after{content:"";position:absolute;left:0;right:0;bottom:0;height:.5px;background:var(--sep);opacity:0;transition:opacity .2s}
+.nb.line.shadow::after{opacity:1}
+.nb .t{font-weight:600;font-size:17px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px;opacity:0;transition:opacity .2s}
+.nb.shadow .t,.nb .t.on{opacity:1}
+.nb .r{justify-self:end;display:flex}.nb .l{justify-self:start;display:flex}
+.nbtn{min-width:44px;height:44px;display:flex;align-items:center;justify-content:center;gap:2px;color:var(--tint);font-size:17px;padding:0 6px;border-radius:10px}
+.nbtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nbtn:active{opacity:.4}.nbtn:disabled{opacity:.3}
+.lt{font-size:34px;line-height:41px;font-weight:700;letter-spacing:.01em;margin:2px 4px 12px}
+.tabs{position:absolute;left:0;right:0;bottom:0;z-index:5;display:flex;padding:0 0 var(--sab);background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--sep)}
+.tabs button{flex:1;height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--label3);font-size:10px;font-weight:500;position:relative}
+.tabs button svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.tabs button[aria-selected=true]{color:var(--tint)}
+.tabs button[aria-selected=true] svg{fill:currentColor}
+.tabs .dot{position:absolute;top:4px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--red);color:#fff;font-size:12px;font-weight:600;line-height:18px;text-align:center}
+.hide-tabs .tabs{display:none}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--bg3);border-radius:9px;padding:2px;margin:0 0 16px}
+.seg button{height:32px;border-radius:7px;font-size:14px;font-weight:500;transition:background .2s}
+.seg button[aria-pressed=true]{background:light-dark(#fff,#636366);font-weight:600;box-shadow:0 3px 8px #0000001f,0 3px 1px #0000000a}
+.list{background:var(--bg2);border-radius:12px;overflow:hidden;margin:0 0 8px}
+.row{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 16px;text-align:left;position:relative;cursor:pointer}
+.row+.row::before{content:"";position:absolute;top:0;left:16px;right:0;height:.5px;background:var(--sep)}
+.list .row:active{background:var(--bg3)}
+.row .tx{flex:1;display:flex;flex-direction:column;gap:1px}
+.row .h{font-size:17px;font-weight:600;line-height:1.25}
+.row .s{font-size:15px;color:var(--label2);line-height:1.3}
+.row .m{font-size:13px;color:var(--label2);white-space:nowrap}
+.chev{width:8px;height:14px;fill:none;stroke:var(--label3);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.done{width:22px;height:22px;fill:none;stroke:var(--green);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.pbar{height:4px;border-radius:2px;background:var(--bg3);overflow:hidden;margin-top:6px;width:100%;display:block}
+.pbar i{display:block;height:100%;background:var(--tint);border-radius:2px}
+.cont{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:16px;border-radius:16px;background:var(--tint-bg);margin:0 0 16px}
+.cont:active{opacity:.7}
+.cont .tx{flex:1}
+.cont small{display:block;color:var(--tint);font-size:13px;font-weight:600}
+.cont b{display:block;font-size:20px;line-height:1.25;margin:2px 0}
+.cont span.s{font-size:15px;color:var(--label2)}
+.pp{width:48px;height:48px;border-radius:24px;background:var(--tint);color:#fff;display:grid;place-items:center;flex:none}
+.pp svg{width:20px;height:20px;fill:currentColor;margin-left:2px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:50px;border-radius:14px;font-size:17px;font-weight:600;background:var(--tint);color:#fff;transition:opacity .15s}
+.btn.gray{background:var(--bg2);color:var(--tint)}
+.btn:active{opacity:.6}.btn:disabled{opacity:.35}
+.btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.note{font-size:13px;color:var(--label2);margin:8px 16px 0;line-height:1.45}
+.empty{text-align:center;color:var(--label2);padding:40px 24px}
+.empty svg{width:48px;height:48px;margin:0 auto 12px;fill:none;stroke:var(--label3);stroke-width:1.5}
+.empty b{display:block;color:var(--label);font-size:20px;margin-bottom:6px}
+.rprog{display:flex;gap:3px;padding:0 16px 6px;flex:none}
+.rprog i{flex:1;height:3px;border-radius:2px;background:var(--bg3);transition:background .2s}
+.rprog i.on{background:var(--tint)}
+.reel{flex:1;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;position:relative}
+.reel::-webkit-scrollbar{display:none}
+.pair{height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;justify-content:center;padding:12px 24px 40px}
+.en{color:var(--label2);font-size:20px;line-height:1.4;font-weight:500;margin:0 0 20px;transition:opacity .2s}
+.noen .en{opacity:0}
+.blur .en{filter:blur(7px);cursor:pointer;user-select:none}.blur .pair.rev .en{filter:none}
+.fsS .nl{font-size:24px}.fsS .en{font-size:17px}.fsL .nl{font-size:33px}.fsL .en{font-size:22px}
+.pl-ic.on{color:var(--tint);background:var(--tint-bg)}
+.pl-ic.sm svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.player .r{display:flex;gap:4px;align-items:center}
+.spd{font-size:52px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;line-height:1;margin:4px 0 2px}
+.spd-sub{text-align:center;color:var(--label2);font-size:15px;margin:0 0 16px}
+.sl{display:flex;align-items:center;gap:10px;margin:0 0 16px}
+.sl input{flex:1;accent-color:var(--tint);height:44px}
+.step{width:44px;height:44px;border-radius:22px;background:light-dark(#f2f2f7,#2c2c2e);font-size:24px;font-weight:500;color:var(--tint);display:grid;place-items:center;flex:none}
+.step:active{opacity:.5}
+.chips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:0 0 8px}
+.chips button{height:36px;border-radius:18px;background:light-dark(#f2f2f7,#2c2c2e);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+.chips button[aria-pressed=true]{background:var(--tint);color:#fff}
+.streak{display:flex;align-items:center;gap:8px;margin:-4px 4px 16px;color:var(--label2);font-size:15px}
+.streak svg{width:18px;height:18px;fill:var(--tint);flex:none}
+.streak b{color:var(--label);font-weight:600}
+.slow{height:30px;padding:0 10px;border-radius:15px;background:var(--tint-bg);color:var(--tint);font-size:13px;font-weight:600;margin:7px 4px 0 0;flex:none}
+.listen{width:96px;height:96px;border-radius:48px;background:var(--tint-bg);display:grid;place-items:center}
+.listen svg{width:40px;height:40px;fill:var(--tint)}
+.gl .row .v{color:var(--label2)}
+.seg.s3 button{font-size:13px}
+.nl{font-size:28px;line-height:1.55;font-weight:700;margin:0;letter-spacing:-.01em}
+.w{border-radius:7px;padding:1px 3px;margin:0 -3px;cursor:pointer;transition:background .15s}
+.w:active{background:var(--bg3)}
+.w.cur{background:var(--hl)}
+.w.sel{background:var(--tint-bg)}
+.w.saved{text-decoration:underline 2.5px var(--tint);text-underline-offset:6px}
+.end{text-align:center;display:flex;flex-direction:column;gap:12px;align-items:stretch}
+.end h2{font-size:28px;margin:0}
+.end p{color:var(--label2);margin:0 0 12px}
+.player{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:8px 16px calc(10px + var(--sab));border-top:.5px solid var(--sep)}
+.player .c{display:flex;align-items:center;gap:14px}
+.pl-ic{width:44px;height:44px;display:grid;place-items:center;border-radius:22px;color:var(--label)}
+.pl-ic svg{width:26px;height:26px;fill:currentColor}
+.pl-ic:active{background:var(--bg2)}
+.big{width:60px;height:60px;border-radius:30px;background:var(--label);color:var(--bg);display:grid;place-items:center;transition:transform .15s var(--ease)}
+.big:active{transform:scale(.92)}
+.big svg{width:26px;height:26px;fill:currentColor}
+.pill{min-width:44px;height:44px;padding:0 6px;display:grid;place-items:center}
+.pill span{height:30px;padding:0 11px;border-radius:15px;background:var(--bg2);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;display:grid;place-items:center}
+.pill.on span{background:var(--tint-bg);color:var(--tint)}
+.player .l{justify-self:start}.player .r{justify-self:end}
+.scrim{position:absolute;inset:0;z-index:20;background:#0006;opacity:0;pointer-events:none;transition:opacity .35s var(--ease)}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:21;background:light-dark(#fff,#1c1c1e);border-radius:14px 14px 0 0;padding:6px 16px calc(16px + var(--sab));transform:translateY(105%);transition:transform .4s var(--ease);max-height:88%;overflow-y:auto}
+.sheet.on{transform:none}
+.grab{width:36px;height:5px;border-radius:3px;background:var(--label3);margin:0 auto 10px}
+.sh-head{display:flex;align-items:flex-start;gap:4px}
+.sh-head .tx{flex:1;padding-top:4px}
+.hw{font-size:30px;font-weight:700;line-height:1.15;overflow-wrap:anywhere}
+.lem{font-size:15px;color:var(--label2);margin-top:2px}
+.circ{width:44px;height:44px;border-radius:22px;display:grid;place-items:center;flex:none}
+.circ span{width:30px;height:30px;border-radius:15px;background:light-dark(#f2f2f7,#2c2c2e);display:grid;place-items:center}
+.circ svg{width:12px;height:12px;fill:none;stroke:var(--label2);stroke-width:2.6;stroke-linecap:round}
+.circ.spk span{background:var(--tint-bg)}.circ.spk svg{fill:var(--tint);stroke:none;width:18px;height:18px}
+.mean{font-size:19px;line-height:1.4;margin:12px 0 4px}
+.ctx{font-size:15px;color:var(--label2);margin:0 0 14px}
+.ja{background:light-dark(#f2f2f7,#2c2c2e);border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.55;margin:0 0 14px;white-space:pre-wrap}
+.sk{height:14px;border-radius:7px;background:var(--bg3);margin:6px 0;animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.45}}
+.stack{display:grid;gap:8px}
+.sheet .btn.gray{background:light-dark(#f2f2f7,#2c2c2e)}
+.ttl{font-size:17px;font-weight:600;text-align:center;margin:0 0 14px}
+.gl{background:light-dark(#f2f2f7,#2c2c2e);border-radius:12px;margin:0 0 16px}
+.gl .row{min-height:48px;padding:6px 16px}
+.gl .row+.row::before{background:var(--sep)}
+.gl select{appearance:none;-webkit-appearance:none;border:0;background:none;color:var(--label2);font-size:17px;text-align:right;max-width:60%;height:44px;cursor:pointer}
+.sw{appearance:none;-webkit-appearance:none;width:51px;height:31px;border-radius:16px;background:light-dark(#e9e9eb,#39393d);position:relative;cursor:pointer;flex:none;transition:background .2s;margin:0}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px #00000026,0 3px 1px #0000000f;transition:transform .25s var(--ease)}
+.sw:checked{background:var(--green)}.sw:checked::after{transform:translateX(20px)}
+.search{display:flex;align-items:center;gap:6px;height:36px;border-radius:10px;background:var(--bg2);padding:0 8px;margin:0 0 12px}
+.search svg{width:16px;height:16px;fill:none;stroke:var(--label2);stroke-width:2.2;stroke-linecap:round;flex:none}
+.search input{flex:1;border:0;background:none;font-size:17px;outline:none;height:36px}
+.search input::placeholder{color:var(--label2)}
+.ic44{width:44px;height:44px;display:grid;place-items:center;border-radius:22px;flex:none;margin-right:-8px}
+.ic44 svg{width:20px;height:20px;fill:var(--tint)}
+.ic44:active{background:var(--bg3)}
+.tag{font-size:12px;font-weight:600;padding:1px 7px;border-radius:6px;margin-left:6px;vertical-align:2px;background:light-dark(#248a3d1f,#30d15833);color:var(--green)}
+.hero{background:var(--bg2);border-radius:16px;padding:20px;margin:0 0 16px;text-align:center}
+.hero b{display:block;font-size:56px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums;margin:6px 0}
+.hero span{color:var(--label2);font-size:15px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;margin:18px 0 0;padding-top:14px;border-top:.5px solid var(--sep);gap:4px}
+.stats b{display:block;font-size:22px;margin:0;font-weight:700;font-variant-numeric:tabular-nums;color:var(--label)}
+.stats span{font-size:13px}
+.rv-top{display:flex;align-items:center;gap:8px;padding:var(--sat) 8px 0;height:calc(52px + var(--sat));flex:none}
+.rv-top .pbar{flex:1;margin:0;height:6px;border-radius:3px}
+.rv-top .pbar i{border-radius:3px;transition:width .3s var(--ease)}
+.rv-top .n{font-size:15px;color:var(--label2);font-variant-numeric:tabular-nums;min-width:44px;text-align:right;padding-right:8px}
+.card{flex:1;margin:8px 16px;border-radius:20px;background:var(--bg2);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:10px;color:var(--label)}
+.card .q{font-size:40px;font-weight:700;line-height:1.15;overflow-wrap:anywhere}
+.card .q.sm{font-size:26px}
+.card .a{font-size:21px;line-height:1.35}
+.card .ex{font-size:17px;font-weight:600;margin-top:12px;line-height:1.45}
+.card .exen{font-size:15px;color:var(--label2)}
+.card .hint{font-size:15px;color:var(--label3);margin-top:16px}
+.card.flip>*{animation:fadeup .28s var(--ease)}
+@keyframes fadeup{from{opacity:0;transform:translateY(6px)}}
+.grade{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:8px 16px calc(12px + var(--sab))}
+.grade button{height:60px;border-radius:14px;font-size:17px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.grade button:active{opacity:.6}
+.grade small{font-size:12px;font-weight:500;opacity:.8}
+.g0{background:light-dark(#d700151a,#ff696133);color:var(--red)}.g1{background:light-dark(#a05a001a,#ffd60a2b);color:var(--yellow)}.g2{background:light-dark(#248a3d1a,#30d15833);color:var(--green)}
+.showa{flex:none;padding:8px 16px calc(12px + var(--sab))}
+.showa .btn{height:60px}
+textarea{width:100%;min-height:240px;border:0;border-radius:12px;background:var(--bg2);padding:12px 14px;font-size:17px;line-height:1.45;resize:vertical;outline:none}
+.tin{width:100%;height:44px;border:0;border-radius:10px;background:var(--bg2);padding:0 14px;font-size:17px;outline:none;margin:0 0 10px}
+.toast{position:absolute;left:50%;top:calc(56px + var(--sat));z-index:30;transform:translate(-50%,-10px);background:light-dark(#1c1c1eeb,#f2f2f7eb);color:var(--bg);font-size:15px;font-weight:600;padding:10px 18px;border-radius:20px;opacity:0;pointer-events:none;transition:opacity .2s,transform .3s var(--ease);white-space:nowrap}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="view" class="screen"></div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="read" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10.3 5.2 7.8 4.5 4 4.5v13c3.8 0 6.3.7 8 2 1.7-1.3 4.2-2 8-2v-13c-3.8 0-6.3.7-8 2zM12 6.5v13"/></svg>Read</button>
+    <button role="tab" data-tab="words" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5h11v17l-5.5-4-5.5 4z"/></svg>Words</button>
+    <button role="tab" data-tab="review" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="7.5" width="17" height="13" rx="2.5"/><path d="M6.5 4.5h11"/></svg>Review<span class="dot" id="due" hidden>0</span></button>
+  </nav>
+  <div class="scrim" id="scrim"></div>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+  <div class="toast" id="toast" role="status"></div>
+</div>
+
+<script id="texts" type="application/json">[{"id": "lotte", "level": "A1", "title": "Een dag met Lotte", "en": "A day with Lotte", "kind": "Daily life", "s": [["Dit is Lotte.", "This is Lotte."], ["Ze woont in Utrecht met haar kat Pim.", "She lives in Utrecht with her cat Pim."], ["Elke ochtend drinkt ze een kop koffie met melk.", "Every morning she drinks a cup of coffee with milk."], ["Daarna fietst ze naar haar werk.", "Then she cycles to work."], ["Het regent vaak, maar dat vindt ze niet erg.", "It often rains, but she doesn't mind."], ["Om twaalf uur eet ze een broodje kaas.", "At twelve o'clock she eats a cheese sandwich."], ["Na het werk gaat ze naar de supermarkt.", "After work she goes to the supermarket."], ["Thuis leest ze een boek op de bank.", "At home she reads a book on the sofa."], ["Pim slaapt naast haar.", "Pim sleeps next to her."]]}, {"id": "kat", "level": "A1", "title": "De kat en de muis", "en": "The cat and the mouse", "kind": "Picture book", "s": [["In een klein huis woont een grote kat.", "In a small house lives a big cat."], ["De kat heet Max.", "The cat is called Max."], ["Onder de tafel woont een muis.", "Under the table lives a mouse."], ["De muis is heel klein en heel snel.", "The mouse is very small and very fast."], ["Max wil de muis graag vangen.", "Max would love to catch the mouse."], ["Maar de muis is te slim.", "But the mouse is too clever."], ["Ze rent snel terug naar haar hol.", "She runs quickly back to her hole."], ["Max gaat boos in de zon liggen.", "Max lies down in the sun, annoyed."], ["Morgen probeert hij het opnieuw.", "Tomorrow he will try again."]]}, {"id": "markt", "level": "A1", "title": "Op de markt", "en": "At the market", "kind": "Dialogue", "s": [["Het is zaterdag.", "It is Saturday."], ["Sam en zijn moeder gaan naar de markt.", "Sam and his mother go to the market."], ["Er is veel groente en fruit.", "There are lots of vegetables and fruit."], ["\"Goedemorgen! Wat mag het zijn?\" vraagt de man.", "\"Good morning! What can I get you?\" asks the man."], ["\"Een kilo appels, alstublieft,\" zegt mama.", "\"A kilo of apples, please,\" says Mum."], ["\"Anders nog iets?\"", "\"Anything else?\""], ["\"Ja, ook twee komkommers.\"", "\"Yes, two cucumbers as well.\""], ["\"Dat is samen vier euro vijftig.\"", "\"That's four euros fifty altogether.\""], ["Sam krijgt een stukje kaas om te proeven.", "Sam gets a little piece of cheese to taste."], ["Hij vindt het heerlijk.", "He thinks it's delicious."]]}, {"id": "haas", "level": "A2", "title": "De haas en de schildpad", "en": "The hare and the tortoise", "kind": "Fable · Aesop", "s": [["Er was eens een haas die heel hard kon rennen.", "Once upon a time there was a hare who could run very fast."], ["Hij lachte altijd om de schildpad, omdat die zo langzaam liep.", "He always laughed at the tortoise, because it walked so slowly."], ["Op een dag zei de schildpad: \"Zullen we een wedstrijd houden?\"", "One day the tortoise said: \"Shall we have a race?\""], ["De haas vond dat een grappig idee en zei meteen ja.", "The hare thought that was a funny idea and said yes straight away."], ["Na het startsignaal was de haas al snel ver vooruit.", "After the starting signal the hare was soon far ahead."], ["Omdat hij toch zou winnen, ging hij onder een boom liggen slapen.", "Since he would win anyway, he lay down under a tree to sleep."], ["Ondertussen liep de schildpad rustig verder, stap voor stap.", "Meanwhile the tortoise calmly walked on, step by step."], ["Toen de haas wakker werd, was de schildpad bijna bij de finish.", "When the hare woke up, the tortoise was almost at the finish."], ["Hij rende zo snel als hij kon, maar het was te laat.", "He ran as fast as he could, but it was too late."], ["Langzaam maar zeker wint de wedstrijd.", "Slow and steady wins the race."]]}, {"id": "fiets", "level": "A2", "title": "Fietsen in Nederland", "en": "Cycling in the Netherlands", "kind": "Article", "s": [["In Nederland zijn meer fietsen dan mensen.", "In the Netherlands there are more bikes than people."], ["Bijna iedereen fietst, van kinderen tot opa's en oma's.", "Almost everyone cycles, from children to grandpas and grandmas."], ["Veel mensen gaan elke dag met de fiets naar school of naar hun werk.", "Many people go to school or work by bike every day."], ["Dat is goedkoop, gezond en goed voor het milieu.", "It is cheap, healthy and good for the environment."], ["In grote steden zijn er speciale fietspaden en verkeerslichten voor fietsers.", "Big cities have special bike paths and traffic lights for cyclists."], ["Bij het station staan soms duizenden fietsen naast elkaar.", "At the station there are sometimes thousands of bikes side by side."], ["Een probleem is dat er veel fietsen worden gestolen.", "One problem is that a lot of bikes get stolen."], ["Daarom hebben de meeste Nederlanders twee sloten op hun fiets.", "That's why most Dutch people have two locks on their bike."]]}, {"id": "baan", "level": "A2", "title": "Een nieuwe baan", "en": "A new job", "kind": "Daily life", "s": [["Vorige maand is Daan begonnen aan een nieuwe baan bij een klein bedrijf in Rotterdam.", "Last month Daan started a new job at a small company in Rotterdam."], ["De eerste week was best spannend.", "The first week was quite exciting."], ["Hij kende niemand en moest veel nieuwe dingen leren.", "He didn't know anyone and had to learn a lot of new things."], ["Gelukkig waren zijn collega's erg vriendelijk.", "Luckily his colleagues were very friendly."], ["Tijdens de teamvergadering op maandag luistert hij goed naar de plannen.", "During the team meeting on Monday he listens carefully to the plans."], ["Soms stelt hij een vraag als hij iets niet begrijpt.", "Sometimes he asks a question when he doesn't understand something."], ["Op vrijdag gaan ze na het werk vaak samen iets drinken.", "On Fridays they often go for a drink together after work."], ["Daan heeft het nu echt naar zijn zin.", "Daan is really enjoying it now."]]}, {"id": "familie", "level": "A1", "title": "Mijn familie", "en": "My family", "kind": "Daily life", "s": [["Hallo, ik ben Emma en ik ben tien jaar.", "Hi, I'm Emma and I'm ten years old."], ["Ik woon met mijn ouders in een huis in Leiden.", "I live with my parents in a house in Leiden."], ["Mijn vader is leraar en mijn moeder werkt in een ziekenhuis.", "My father is a teacher and my mother works in a hospital."], ["Ik heb een broer en een zus.", "I have a brother and a sister."], ["Mijn broer heet Tim en hij is zes.", "My brother is called Tim and he is six."], ["Hij speelt de hele dag met zijn auto's.", "He plays with his cars all day."], ["Mijn zus is al zestien en zit op de middelbare school.", "My sister is already sixteen and goes to secondary school."], ["Op zondag eten we bij opa en oma.", "On Sundays we eat at Grandpa and Grandma's."], ["Oma maakt dan altijd pannenkoeken.", "Grandma always makes pancakes then."]]}, {"id": "weer", "level": "A1", "title": "Wat voor weer is het?", "en": "What's the weather like?", "kind": "Daily life", "s": [["Vandaag is het koud en grijs.", "Today it is cold and grey."], ["Er waait een harde wind.", "There is a strong wind blowing."], ["Ik doe mijn jas en mijn sjaal aan.", "I put on my coat and my scarf."], ["Om tien uur begint het te regenen.", "At ten o'clock it starts to rain."], ["Gelukkig heb ik een paraplu bij me.", "Luckily I have an umbrella with me."], ["In de middag komt de zon even door.", "In the afternoon the sun comes out for a while."], ["Dan is het meteen een stuk warmer.", "Then it is immediately a lot warmer."], ["Morgen wordt het mooi weer, zegt de weerman.", "Tomorrow the weather will be nice, says the weatherman."]]}, {"id": "cafe", "level": "A1", "title": "In het café", "en": "In the café", "kind": "Dialogue", "s": [["Anna en Joost zitten op een terras in de zon.", "Anna and Joost are sitting on a terrace in the sun."], ["De ober komt naar hun tafel.", "The waiter comes to their table."], ["\"Goedemiddag, wat willen jullie drinken?\"", "\"Good afternoon, what would you like to drink?\""], ["\"Voor mij een thee, graag,\" zegt Anna.", "\"A tea for me, please,\" says Anna."], ["\"En ik wil graag een biertje,\" zegt Joost.", "\"And I'd like a beer,\" says Joost."], ["\"Willen jullie ook iets eten?\"", "\"Would you like something to eat as well?\""], ["\"Ja, twee tosti's met ham en kaas.\"", "\"Yes, two toasted sandwiches with ham and cheese.\""], ["Na een tijdje vraagt Joost: \"Mogen we afrekenen?\"", "After a while Joost asks: \"Can we pay, please?\""], ["\"Natuurlijk, kunt u pinnen of betaalt u contant?\"", "\"Of course, are you paying by card or in cash?\""]]}, {"id": "hond", "level": "A1", "title": "De hond van Bas", "en": "Bas's dog", "kind": "Picture book", "s": [["Bas heeft een kleine bruine hond.", "Bas has a small brown dog."], ["De hond heet Koekje.", "The dog is called Koekje."], ["Koekje houdt van spelen in het park.", "Koekje loves playing in the park."], ["Hij rent achter de bal aan en blaft heel hard.", "He runs after the ball and barks very loudly."], ["Op een dag ziet Koekje een eend in de vijver.", "One day Koekje sees a duck in the pond."], ["Hij springt in het water!", "He jumps into the water!"], ["De eend vliegt weg en Koekje is helemaal nat.", "The duck flies away and Koekje is completely wet."], ["Bas moet lachen.", "Bas has to laugh."], ["Thuis krijgt Koekje een warm bad.", "At home Koekje gets a warm bath."]]}, {"id": "roodkapje", "level": "A2", "title": "Roodkapje", "en": "Little Red Riding Hood", "kind": "Fairy tale · Grimm", "s": [["Er was eens een meisje dat altijd een rood kapje droeg.", "Once upon a time there was a girl who always wore a little red hood."], ["Daarom noemde iedereen haar Roodkapje.", "That's why everyone called her Little Red Riding Hood."], ["Op een dag vroeg haar moeder of ze naar oma wilde gaan.", "One day her mother asked if she would go to Grandma's."], ["Oma was ziek en woonde aan de andere kant van het bos.", "Grandma was ill and lived on the other side of the forest."], ["\"Blijf op het pad en praat niet met vreemden,\" zei haar moeder.", "\"Stay on the path and don't talk to strangers,\" said her mother."], ["In het bos kwam ze een wolf tegen.", "In the forest she met a wolf."], ["\"Waar ga je naartoe?\" vroeg de wolf vriendelijk.", "\"Where are you going?\" the wolf asked kindly."], ["Roodkapje vertelde dat ze naar haar zieke oma ging.", "Little Red Riding Hood told him that she was going to her sick grandma."], ["De wolf rende snel via een kortere weg naar het huisje van oma.", "The wolf quickly ran by a shorter way to Grandma's little house."], ["Toen Roodkapje binnenkwam, lag er iemand in bed met grote ogen en grote oren.", "When Little Red Riding Hood came in, someone was lying in bed with big eyes and big ears."], ["\"Oma, wat heeft u een grote mond!\"", "\"Grandma, what a big mouth you have!\""], ["\"Dat is om je beter op te kunnen eten!\" riep de wolf.", "\"All the better to eat you with!\" cried the wolf."], ["Gelukkig hoorde een jager het lawaai en hij kwam hen redden.", "Luckily a hunter heard the noise and came to rescue them."]]}, {"id": "sint", "level": "A2", "title": "Sinterklaas", "en": "Sinterklaas", "kind": "Article", "s": [["Elk jaar in november komt Sinterklaas met de boot naar Nederland.", "Every year in November, Sinterklaas comes to the Netherlands by boat."], ["Volgens het verhaal woont hij in Spanje.", "According to the story, he lives in Spain."], ["Kinderen zetten 's avonds hun schoen bij de kachel en zingen liedjes.", "In the evening, children put their shoe by the stove and sing songs."], ["Soms leggen ze er een wortel in voor het paard van Sinterklaas.", "Sometimes they put a carrot in it for Sinterklaas's horse."], ["De volgende ochtend zit er vaak een klein cadeautje of wat snoep in.", "The next morning there is often a small present or some sweets in it."], ["Op 5 december is het pakjesavond.", "The fifth of December is present evening."], ["Dan krijgen de kinderen cadeaus en eet de hele familie pepernoten en chocoladeletters.", "Then the children get presents and the whole family eats pepernoten and chocolate letters."], ["Oudere kinderen en volwassenen schrijven vaak grappige gedichten voor elkaar.", "Older children and adults often write funny poems for each other."]]}, {"id": "koningsdag", "level": "A2", "title": "Koningsdag", "en": "King's Day", "kind": "Article", "s": [["Op 27 april viert Nederland de verjaardag van de koning.", "On 27 April the Netherlands celebrates the King's birthday."], ["Op die dag dragen veel mensen oranje kleren.", "On that day many people wear orange clothes."], ["In bijna elke stad is er een grote vrijmarkt.", "In almost every city there is a big free market."], ["Iedereen mag dan zonder vergunning spullen verkopen op straat.", "Everyone is then allowed to sell things on the street without a permit."], ["Kinderen verkopen hun oude speelgoed of spelen muziek voor een paar euro.", "Children sell their old toys or play music for a few euros."], ["In Amsterdam varen honderden boten vol feestende mensen door de grachten.", "In Amsterdam hundreds of boats full of partying people sail through the canals."], ["De koning en zijn familie bezoeken elk jaar een andere stad.", "The King and his family visit a different city every year."], ["'s Avonds is het overal druk en gezellig.", "In the evening it is busy and cosy everywhere."]]}, {"id": "verhuizen", "level": "A2", "title": "Verhuizen naar Amsterdam", "en": "Moving to Amsterdam", "kind": "Daily life", "s": [["Na haar studie heeft Sara een baan gevonden in Amsterdam.", "After her studies Sara found a job in Amsterdam."], ["Het was niet makkelijk om een woning te vinden, want de huren zijn erg hoog.", "It wasn't easy to find a place to live, because the rents are very high."], ["Uiteindelijk vond ze een klein appartement op de derde verdieping.", "In the end she found a small apartment on the third floor."], ["De trap is zo steil dat haar meubels door het raam naar binnen moesten.", "The stairs are so steep that her furniture had to come in through the window."], ["Gelukkig hebben veel oude huizen in Amsterdam een haak aan de gevel.", "Fortunately, many old houses in Amsterdam have a hook on the façade."], ["Daarmee kun je zware dingen met een touw omhoog trekken.", "With it you can pull heavy things up with a rope."], ["Haar buren hielpen mee en daarna dronken ze samen koffie.", "Her neighbours helped, and afterwards they drank coffee together."], ["Sara voelt zich nu al thuis in haar nieuwe buurt.", "Sara already feels at home in her new neighbourhood."]]}]</script>
+<script id="gloss" type="application/json">{"aan": ["aan", "on, at; (beginnen aan) to start (on)"], "al": ["al", "already"], "als": ["als", "as; when, if"], "alstublieft": ["alstublieft", "please (polite)"], "altijd": ["altijd", "always"], "anders": ["anders", "else, otherwise"], "appels": ["appel", "apples"], "baan": ["baan", "job"], "bank": ["bank", "sofa, couch (also: bank)"], "bedrijf": ["bedrijf", "company, business"], "begonnen": ["beginnen", "started (past participle of beginnen)"], "begrijpt": ["begrijpen", "understands"], "best": ["best", "quite, rather; best"], "bij": ["bij", "at, by, near"], "bijna": ["bijna", "almost"], "boek": ["boek", "book"], "boom": ["boom", "tree"], "boos": ["boos", "angry, annoyed"], "broodje": ["broodje", "bread roll, sandwich"], "collega's": ["collega", "colleagues"], "daan": ["Daan", "Daan (boy's name)"], "daarna": ["daarna", "after that, then"], "daarom": ["daarom", "that's why, therefore"], "dag": ["dag", "day"], "dan": ["dan", "than; then"], "dat": ["dat", "that"], "de": ["de", "the (common gender)"], "die": ["die", "who, which, that; that one"], "dingen": ["ding", "things"], "dit": ["dit", "this"], "drinken": ["drinken", "to drink; (iets gaan drinken) to go for a drink"], "drinkt": ["drinken", "drinks"], "duizenden": ["duizend", "thousands"], "echt": ["echt", "really, real"], "een": ["een", "a, an; one"], "eens": ["eens", "once; (er was eens) once upon a time"], "eerste": ["eerste", "first"], "eet": ["eten", "eats"], "elkaar": ["elkaar", "each other"], "elke": ["elk", "every, each"], "en": ["en", "and"], "er": ["er", "there"], "erg": ["erg", "very; (niet erg vinden) not to mind"], "euro": ["euro", "euro(s)"], "fiets": ["fiets", "bicycle, bike"], "fietsen": ["fiets / fietsen", "bikes; to cycle"], "fietsers": ["fietser", "cyclists"], "fietspaden": ["fietspad", "bike paths"], "fietst": ["fietsen", "cycles, rides a bike"], "finish": ["finish", "finish (line)"], "fruit": ["fruit", "fruit"], "gaan": ["gaan", "to go; (they) go"], "gaat": ["gaan", "goes"], "gelukkig": ["gelukkig", "luckily, fortunately; happy"], "gestolen": ["stelen", "stolen"], "gezond": ["gezond", "healthy"], "ging": ["gaan", "went"], "goed": ["goed", "good, well"], "goedemorgen": ["goedemorgen", "good morning"], "goedkoop": ["goedkoop", "cheap"], "graag": ["graag", "gladly; (wil graag) would like to"], "grappig": ["grappig", "funny"], "groente": ["groente", "vegetables"], "grote": ["groot", "big, large"], "haar": ["haar", "her; hair"], "haas": ["haas", "hare"], "hard": ["hard", "fast; hard"], "hebben": ["hebben", "to have; (they) have"], "heeft": ["hebben", "has"], "heel": ["heel", "very; whole"], "heerlijk": ["heerlijk", "delicious, lovely"], "heet": ["heten", "is called"], "het": ["het", "the (neuter); it"], "hij": ["hij", "he"], "hol": ["hol", "hole, burrow"], "houden": ["houden", "to hold; (een wedstrijd houden) to have a race"], "huis": ["huis", "house"], "hun": ["hun", "their"], "idee": ["idee", "idea"], "iedereen": ["iedereen", "everyone"], "iets": ["iets", "something, anything"], "in": ["in", "in"], "is": ["zijn", "is"], "ja": ["ja", "yes"], "kaas": ["kaas", "cheese"], "kat": ["kat", "cat"], "kende": ["kennen", "knew (a person)"], "kilo": ["kilo", "kilo"], "kinderen": ["kind", "children"], "klein": ["klein", "small, little"], "koffie": ["koffie", "coffee"], "komkommers": ["komkommer", "cucumbers"], "kon": ["kunnen", "could"], "kop": ["kop", "cup; head"], "krijgt": ["krijgen", "gets, receives"], "laat": ["laat", "late"], "lachte": ["lachen", "laughed; (lachen om) to laugh at"], "langzaam": ["langzaam", "slow, slowly"], "leest": ["lezen", "reads"], "leren": ["leren", "to learn"], "liep": ["lopen", "walked"], "liggen": ["liggen", "to lie; (gaan liggen) to lie down"], "lotte": ["Lotte", "Lotte (girl's name)"], "luistert": ["luisteren", "listens"], "maand": ["maand", "month"], "maandag": ["maandag", "Monday"], "maar": ["maar", "but"], "mag": ["mogen", "may, is allowed; (wat mag het zijn?) what would you like?"], "mama": ["mama", "mum, mom"], "man": ["man", "man"], "markt": ["markt", "market"], "max": ["Max", "Max (name)"], "meer": ["meer", "more"], "meeste": ["meest", "most"], "melk": ["melk", "milk"], "mensen": ["mens", "people"], "met": ["met", "with; (met de fiets) by bike"], "meteen": ["meteen", "immediately, straight away"], "milieu": ["milieu", "environment"], "moeder": ["moeder", "mother"], "moest": ["moeten", "had to"], "morgen": ["morgen", "tomorrow"], "muis": ["muis", "mouse"], "na": ["na", "after"], "naar": ["naar", "to, towards; (naar zijn zin hebben) to enjoy oneself"], "naast": ["naast", "next to, beside"], "nederland": ["Nederland", "the Netherlands"], "nederlanders": ["Nederlander", "Dutch people"], "niemand": ["niemand", "nobody, no one"], "niet": ["niet", "not"], "nieuwe": ["nieuw", "new"], "nog": ["nog", "still, yet; (anders nog iets?) anything else?"], "nu": ["nu", "now"], "ochtend": ["ochtend", "morning"], "of": ["of", "or; whether"], "om": ["om", "at (time); around; (om te) in order to"], "oma's": ["oma", "grandmas"], "omdat": ["omdat", "because"], "onder": ["onder", "under"], "ondertussen": ["ondertussen", "meanwhile"], "ook": ["ook", "also, too"], "op": ["op", "on; (op een dag) one day"], "opa's": ["opa", "grandpas"], "opnieuw": ["opnieuw", "again"], "pim": ["Pim", "Pim (name)"], "plannen": ["plan", "plans"], "probeert": ["proberen", "tries"], "probleem": ["probleem", "problem"], "proeven": ["proeven", "to taste"], "regent": ["regenen", "rains, is raining"], "rende": ["rennen", "ran"], "rennen": ["rennen", "to run"], "rent": ["rennen", "runs"], "rotterdam": ["Rotterdam", "Rotterdam (city)"], "rustig": ["rustig", "calm, calmly, quiet"], "sam": ["Sam", "Sam (name)"], "samen": ["samen", "together; (samen) altogether, in total"], "schildpad": ["schildpad", "tortoise, turtle"], "school": ["school", "school"], "slaapt": ["slapen", "sleeps"], "slapen": ["slapen", "to sleep"], "slim": ["slim", "clever, smart"], "sloten": ["slot", "locks"], "snel": ["snel", "fast, quickly"], "soms": ["soms", "sometimes"], "spannend": ["spannend", "exciting; nerve-racking"], "speciale": ["speciaal", "special"], "staan": ["staan", "to stand; (there) are"], "stap": ["stap", "step"], "startsignaal": ["startsignaal", "starting signal"], "station": ["station", "(train) station"], "steden": ["stad", "cities"], "stelt": ["stellen", "puts; (een vraag stellen) to ask a question"], "stukje": ["stukje", "little piece"], "supermarkt": ["supermarkt", "supermarket"], "tafel": ["tafel", "table"], "te": ["te", "too; to (before a verb)"], "teamvergadering": ["teamvergadering", "team meeting"], "terug": ["terug", "back"], "thuis": ["thuis", "at home"], "tijdens": ["tijdens", "during"], "toch": ["toch", "anyway, after all; still"], "toen": ["toen", "when (in the past); then"], "tot": ["tot", "until; to"], "twaalf": ["twaalf", "twelve"], "twee": ["twee", "two"], "utrecht": ["Utrecht", "Utrecht (city)"], "uur": ["uur", "hour; o'clock"], "vaak": ["vaak", "often"], "van": ["van", "of, from"], "vangen": ["vangen", "to catch"], "veel": ["veel", "a lot, many, much"], "ver": ["ver", "far"], "verder": ["verder", "further; (verder lopen) to walk on"], "verkeerslichten": ["verkeerslicht", "traffic lights"], "vier": ["vier", "four"], "vijftig": ["vijftig", "fifty"], "vindt": ["vinden", "finds; thinks"], "vond": ["vinden", "found; thought"], "voor": ["voor", "for; (stap voor stap) step by step"], "vooruit": ["vooruit", "ahead, forward"], "vorige": ["vorig", "last, previous"], "vraag": ["vraag", "question"], "vraagt": ["vragen", "asks"], "vriendelijk": ["vriendelijk", "friendly, kind"], "vrijdag": ["vrijdag", "Friday"], "wakker": ["wakker", "awake; (wakker worden) to wake up"], "waren": ["zijn", "were"], "was": ["zijn", "was"], "wat": ["wat", "what"], "we": ["we", "we"], "wedstrijd": ["wedstrijd", "race, match, competition"], "week": ["week", "week"], "werd": ["worden", "became; (wakker werd) woke up"], "werk": ["werk", "work"], "wil": ["willen", "wants"], "winnen": ["winnen", "to win"], "wint": ["winnen", "wins"], "woont": ["wonen", "lives"], "worden": ["worden", "to become; (worden gestolen) are stolen (passive)"], "zaterdag": ["zaterdag", "Saturday"], "ze": ["ze", "she; they"], "zegt": ["zeggen", "says"], "zei": ["zeggen", "said"], "zeker": ["zeker", "sure, certainly; (langzaam maar zeker) slow and steady"], "zijn": ["zijn / zijn", "to be; (they) are; his"], "zin": ["zin", "sentence; (naar zijn zin hebben) to enjoy oneself"], "zo": ["zo", "so; (zo snel als) as fast as"], "zon": ["zon", "sun"], "zou": ["zullen", "would"], "zullen": ["zullen", "shall, will; (zullen we...?) shall we...?"], "achter": ["achter", "behind; (achter ... aan rennen) to run after"], "afrekenen": ["afrekenen", "to pay (the bill)"], "amsterdam": ["Amsterdam", "Amsterdam (city)"], "andere": ["ander", "other; different"], "anna": ["Anna", "Anna (name)"], "appartement": ["appartement", "apartment, flat"], "april": ["april", "April"], "auto's": ["auto", "cars"], "avonds": ["'s avonds", "in the evening"], "'s": ["'s", "of the (old form; in 's avonds = in the evening)"], "bad": ["bad", "bath"], "bal": ["bal", "ball"], "bas": ["Bas", "Bas (boy's name)"], "bed": ["bed", "bed"], "begint": ["beginnen", "begins, starts"], "ben": ["zijn", "am"], "betaalt": ["betalen", "pay(s)"], "beter": ["beter", "better; (om je beter op te eten) all the better to eat you"], "bezoeken": ["bezoeken", "to visit; (they) visit"], "biertje": ["biertje", "(small glass of) beer"], "binnen": ["binnen", "inside; (naar binnen) in, inside"], "binnenkwam": ["binnenkomen", "came in"], "blaft": ["blaffen", "barks"], "blijf": ["blijven", "stay! (imperative)"], "boot": ["boot", "boat"], "bos": ["bos", "forest, woods"], "boten": ["boot", "boats"], "broer": ["broer", "brother"], "bruine": ["bruin", "brown"], "buren": ["buur", "neighbours"], "buurt": ["buurt", "neighbourhood"], "cadeaus": ["cadeau", "presents, gifts"], "cadeautje": ["cadeautje", "little present"], "chocoladeletters": ["chocoladeletter", "chocolate letters (Sinterklaas treat)"], "contant": ["contant", "(in) cash"], "daarmee": ["daarmee", "with it, with that"], "december": ["december", "December"], "derde": ["derde", "third"], "doe": ["doen", "do; (aandoen) put on (clothes)"], "door": ["door", "through; (doorkomen) to come through/out"], "dragen": ["dragen", "to wear; to carry"], "droeg": ["dragen", "wore"], "dronken": ["drinken", "drank"], "druk": ["druk", "busy, crowded"], "eend": ["eend", "duck"], "elk": ["elk", "every, each"], "emma": ["Emma", "Emma (girl's name)"], "eten": ["eten", "to eat; (we) eat"], "even": ["even", "for a moment, a while"], "familie": ["familie", "family"], "feestende": ["feesten", "partying, celebrating"], "ga": ["gaan", "go"], "gedichten": ["gedicht", "poems"], "gevel": ["gevel", "façade, front of a building"], "gevonden": ["vinden", "found"], "gezellig": ["gezellig", "cosy, pleasant, convivial"], "goedemiddag": ["goedemiddag", "good afternoon"], "grachten": ["gracht", "canals"], "grappige": ["grappig", "funny"], "grijs": ["grijs", "grey"], "haak": ["haak", "hook"], "hallo": ["hallo", "hello, hi"], "ham": ["ham", "ham"], "harde": ["hard", "strong, hard"], "heb": ["hebben", "have"], "hele": ["heel", "whole; (de hele dag) all day"], "helemaal": ["helemaal", "completely, totally"], "hen": ["hen", "them"], "hielpen": ["helpen", "helped; (meehelpen) to help out"], "hond": ["hond", "dog"], "honderden": ["honderd", "hundreds"], "hoog": ["hoog", "high"], "hoorde": ["horen", "heard"], "houdt": ["houden", "holds; (houden van) to love, to like"], "huisje": ["huisje", "little house, cottage"], "huizen": ["huis", "houses"], "huren": ["huur", "rents"], "iemand": ["iemand", "someone, somebody"], "ik": ["ik", "I"], "jaar": ["jaar", "year(s)"], "jager": ["jager", "hunter"], "jas": ["jas", "coat, jacket"], "je": ["je", "you; your"], "joost": ["Joost", "Joost (boy's name)"], "jullie": ["jullie", "you (plural)"], "kachel": ["kachel", "stove, heater"], "kant": ["kant", "side"], "kapje": ["kapje", "little hood, cap"], "kleine": ["klein", "small, little"], "kleren": ["kleren", "clothes"], "koekje": ["koekje", "biscuit, cookie (here: the dog's name)"], "komt": ["komen", "comes"], "koning": ["koning", "king"], "kortere": ["kort", "shorter"], "koud": ["koud", "cold"], "krijgen": ["krijgen", "to get, receive; (they) get"], "kun": ["kunnen", "can (with je)"], "kunnen": ["kunnen", "to be able to, can"], "kunt": ["kunnen", "can (with u)"], "kwam": ["komen", "came; (tegenkomen) to come across, meet"], "lachen": ["lachen", "to laugh"], "lag": ["liggen", "lay, was lying"], "lawaai": ["lawaai", "noise"], "leggen": ["leggen", "to lay, put (down)"], "leiden": ["Leiden", "Leiden (city)"], "leraar": ["leraar", "teacher"], "liedjes": ["liedje", "songs"], "maakt": ["maken", "makes"], "makkelijk": ["makkelijk", "easy"], "me": ["me", "me"], "mee": ["mee", "along, with; (meehelpen) to help out"], "meisje": ["meisje", "girl"], "meubels": ["meubel", "furniture"], "middag": ["middag", "afternoon"], "middelbare": ["middelbaar", "secondary; (middelbare school) secondary school"], "mij": ["mij", "me"], "mijn": ["mijn", "my"], "moesten": ["moeten", "had to"], "moet": ["moeten", "must, has to"], "mogen": ["mogen", "may; (mogen we...?) can we...?"], "mond": ["mond", "mouth"], "mooi": ["mooi", "beautiful, nice"], "muziek": ["muziek", "music"], "naartoe": ["naartoe", "to (where... to)"], "nat": ["nat", "wet"], "natuurlijk": ["natuurlijk", "of course; natural"], "noemde": ["noemen", "called, named"], "november": ["november", "November"], "ober": ["ober", "waiter"], "ogen": ["oog", "eyes"], "oma": ["oma", "grandma"], "omhoog": ["omhoog", "up, upwards"], "opa": ["opa", "grandpa"], "oranje": ["oranje", "orange (colour)"], "oren": ["oor", "ears"], "oude": ["oud", "old"], "oudere": ["ouder", "older"], "ouders": ["ouder", "parents"], "overal": ["overal", "everywhere"], "paar": ["paar", "couple, a few"], "paard": ["paard", "horse"], "pad": ["pad", "path"], "pakjesavond": ["pakjesavond", "present evening (5 December)"], "pannenkoeken": ["pannenkoek", "pancakes"], "paraplu": ["paraplu", "umbrella"], "park": ["park", "park"], "pepernoten": ["pepernoot", "pepernoten (small spiced biscuits)"], "pinnen": ["pinnen", "to pay by debit card"], "praat": ["praten", "talk! (imperative); talks"], "raam": ["raam", "window"], "redden": ["redden", "to rescue, save"], "regenen": ["regenen", "to rain"], "riep": ["roepen", "called out, shouted"], "rood": ["rood", "red"], "roodkapje": ["Roodkapje", "Little Red Riding Hood"], "sara": ["Sara", "Sara (name)"], "schoen": ["schoen", "shoe"], "schrijven": ["schrijven", "to write; (they) write"], "sinterklaas": ["Sinterklaas", "Sinterklaas (Saint Nicholas)"], "sjaal": ["sjaal", "scarf"], "snoep": ["snoep", "sweets, candy"], "spanje": ["Spanje", "Spain"], "speelgoed": ["speelgoed", "toys"], "speelt": ["spelen", "plays"], "spelen": ["spelen", "to play; (they) play"], "springt": ["springen", "jumps"], "spullen": ["spullen", "stuff, things"], "stad": ["stad", "city, town"], "steil": ["steil", "steep"], "straat": ["straat", "street"], "studie": ["studie", "studies (university)"], "stuk": ["stuk", "piece; (een stuk warmer) a lot warmer"], "tegen": ["tegen", "against; (tegenkomen) to meet, come across"], "terras": ["terras", "(café) terrace"], "thee": ["thee", "tea"], "tien": ["tien", "ten"], "tijdje": ["tijdje", "little while"], "tim": ["Tim", "Tim (name)"], "tosti's": ["tosti", "toasted sandwiches"], "touw": ["touw", "rope"], "trap": ["trap", "stairs, staircase"], "trekken": ["trekken", "to pull"], "u": ["u", "you (polite)"], "uiteindelijk": ["uiteindelijk", "eventually, in the end"], "vader": ["vader", "father"], "vandaag": ["vandaag", "today"], "varen": ["varen", "to sail; (they) sail"], "verdieping": ["verdieping", "floor, storey"], "vergunning": ["vergunning", "permit, licence"], "verhaal": ["verhaal", "story"], "verjaardag": ["verjaardag", "birthday"], "verkopen": ["verkopen", "to sell"], "vertelde": ["vertellen", "told"], "via": ["via", "via, by way of"], "viert": ["vieren", "celebrates"], "vijver": ["vijver", "pond"], "vinden": ["vinden", "to find"], "vliegt": ["vliegen", "flies"], "voelt": ["voelen", "feels; (zich thuis voelen) to feel at home"], "vol": ["vol", "full"], "volgende": ["volgend", "next, following"], "volgens": ["volgens", "according to"], "volwassenen": ["volwassene", "adults"], "vreemden": ["vreemde", "strangers"], "vrijmarkt": ["vrijmarkt", "free market (street sale on King's Day)"], "vroeg": ["vragen", "asked"], "waait": ["waaien", "blows (wind)"], "waar": ["waar", "where; true"], "want": ["want", "because, for"], "warm": ["warm", "warm"], "warmer": ["warm", "warmer"], "water": ["water", "water"], "weer": ["weer", "weather; again"], "weerman": ["weerman", "weatherman"], "weg": ["weg", "away; way, road"], "werkt": ["werken", "works"], "wilde": ["willen", "wanted (would like)"], "willen": ["willen", "to want; (willen jullie...?) would you like...?"], "wind": ["wind", "wind"], "wolf": ["wolf", "wolf"], "woning": ["woning", "home, place to live"], "woon": ["wonen", "live"], "woonde": ["wonen", "lived"], "wordt": ["worden", "becomes, will be"], "wortel": ["wortel", "carrot"], "zes": ["zes", "six"], "zestien": ["zestien", "sixteen"], "zetten": ["zetten", "to put, place; (they) put"], "zich": ["zich", "himself, herself, themselves"], "ziek": ["ziek", "ill, sick"], "zieke": ["ziek", "sick"], "ziekenhuis": ["ziekenhuis", "hospital"], "ziet": ["zien", "sees"], "zingen": ["zingen", "to sing; (they) sing"], "zit": ["zitten", "sits; (op school zitten) to go to school; (er zit ... in) there is ... in it"], "zitten": ["zitten", "to sit; (they) are sitting"], "zondag": ["zondag", "Sunday"], "zonder": ["zonder", "without"], "zus": ["zus", "sister"], "zware": ["zwaar", "heavy"]}</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const I={
+ play:'<svg viewBox="0 0 24 24"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg>',
+ pause:'<svg viewBox="0 0 24 24"><rect x="6" y="4" width="4.5" height="16" rx="1.2"/><rect x="13.5" y="4" width="4.5" height="16" rx="1.2"/></svg>',
+ up:'<svg viewBox="0 0 24 24"><path d="M12 7l-7 7.5 1.4 1.4L12 10l5.6 5.9 1.4-1.4z"/></svg>',
+ down:'<svg viewBox="0 0 24 24"><path d="M12 17l7-7.5-1.4-1.4L12 14 6.4 8.1 5 9.5z"/></svg>',
+ back:'<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
+ chev:'<svg class="chev" viewBox="0 0 8 14" aria-hidden="true"><path d="M1 1l6 6-6 6"/></svg>',
+ check:'<svg class="done" viewBox="0 0 24 24" aria-label="Finished"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+ x:'<svg viewBox="0 0 14 14"><path d="M3 3l8 8M11 3l-8 8"/></svg>',
+ spk:'<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5l4.5 4V5.5l-4.5 4H4zm12 2.5a4 4 0 0 0-2-3.5v7a4 4 0 0 0 2-3.5zm-2-7.7v2.1a6 6 0 0 1 0 11.2v2.1a8 8 0 0 0 0-15.4z"/></svg>',
+ aa:'<svg viewBox="0 0 24 24"><path d="M3 18l5-12 5 12M4.7 14h6.6M14.5 18l3.25-8 3.25 8M15.4 15.8h4.7"/></svg>',
+ plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+ mag:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>',
+ book:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5h11v17l-5.5-4-5.5 4z"/></svg>',
+ cards:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="7.5" width="17" height="13" rx="2.5"/><path d="M6.5 4.5h11"/></svg>',
+ loop:'<svg viewBox="0 0 24 24"><path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/></svg>',
+ flame:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 3.5 5 6 5 11a5 5 0 0 1-10 0c0-2.2 1-3.8 2.2-5 .2 1.6 1 2.8 2.3 3.3C11 8.6 11.3 5 12 2z"/></svg>',
+ copy:'<svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8"/></svg>',
+ spark:'<svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>'};
+
+const BUILTIN=JSON.parse($('#texts').textContent);
+const GLOSS=JSON.parse($('#gloss').textContent);
+const S={tab:'read',level:LS.get('dl.level','A1'),route:null,words:LS.get('dl.words',{}),texts:LS.get('dl.texts',{}),cache:LS.get('dl.lookup',{}),
+  prog:LS.get('dl.prog',{}),trans:LS.get('dl.trans',LS.get('dl.showEn',true)?'show':'hide'),rate:LS.get('dl.rate',0.9),gap:LS.get('dl.gap',0.5),loop:false,fs:LS.get('dl.fs','M'),auto:LS.get('dl.auto',true),days:LS.get('dl.days',{}),voice:LS.get('dl.voice',''),dir:LS.get('dl.dir','nl'),mode:LS.get('dl.mode','all'),
+  filter:'all',q:'',playing:false,cur:null,ws:null};
+const allTexts=()=>[...BUILTIN,...Object.values(S.texts).sort((a,b)=>(b.added||0)-(a.added||0))];
+const getText=id=>allTexts().find(t=>t.id===id);
+const wid=l=>String(l).toLowerCase().normalize('NFC').replace(/[^a-z0-9à-ÿ]+/g,'-').replace(/^-|-$/g,'')||'w';
+const now=()=>Date.now(),DAY=864e5;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fmt=r=>(Math.round(r*100)/100).toFixed(2).replace(/0$/,'')+'×';
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function logDay(k){const d=today();const v=S.days[d]||{s:0,r:0};v[k]=(v[k]||0)+1;S.days[d]=v;LS.set('dl.days',S.days)}
+function streak(){let n=0;const d=new Date();if(!S.days[today()])d.setDate(d.getDate()-1);for(;;){const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(!S.days[k])break;n++;d.setDate(d.getDate()-1)}return n}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),1600)}
+
+/* ---------- storage: this browser + private cloud copy ---------- */
+const cloud={db:null,uid:null};
+const persist=()=>{LS.set('dl.words',S.words);LS.set('dl.texts',S.texts)};
+const cpath=(k,id)=>k==='w'?'data/users/'+cloud.uid+'/'+id:'data/users/'+cloud.uid+'/lists/texts/'+id;
+function cloudSet(k,id,o){if(cloud.db)cloud.db.doc(cpath(k,id)).set(o).catch(()=>{})}
+function cloudDel(k,id){if(cloud.db)cloud.db.doc(cpath(k,id)).delete().catch(()=>{})}
+function putWord(c){S.words[c.id]=c;persist();cloudSet('w',c.id,c);badges()}
+function delWord(id){delete S.words[id];persist();cloudDel('w',id);badges()}
+function putText(t){S.texts[t.id]=t;persist();cloudSet('t',t.id,t)}
+function delText(id){delete S.texts[id];persist();cloudDel('t',id)}
+function sync(col,key,kind){let first=true;col.onSnapshot(snap=>{
+  if(first&&snap.metadata&&snap.metadata.fromCache)return;
+  const remote={};snap.docs.forEach(d=>{const v=d.data();if(v&&v.id)remote[v.id]=v});
+  if(first){first=false;for(const [id,v] of Object.entries(S[key]))if(!remote[id]){remote[id]=v;cloudSet(kind,id,v)}}
+  S[key]=remote;persist();badges();if(!S.route&&!sheetOpen()&&document.activeElement?.id!=='q')render()},()=>{})}
+(async()=>{try{if(!window.claude||!claude.use)return;const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!user)return;
+  cloud.uid=await user.id();if(!cloud.uid)return;cloud.db=db;
+  sync(db.collection('data/users/'+cloud.uid),'words','w');sync(db.collection('data/users/'+cloud.uid+'/lists/texts'),'texts','t')}catch(e){}})();
+let sample=null,ctts=null;
+let AUD={};fetch('audio/timings.json').then(r=>r.ok?r.json():{}).then(j=>{AUD=j||{};if(S.route&&S.route.name==='reader'&&!S.playing)render()}).catch(()=>{});
+const akey=(t,i)=>t&&!t.mine&&AUD[t.id+'-'+i]?t.id+'-'+i:null;
+const hasRec=t=>!!akey(t,0);
+let AU=null,raf=0;
+(async()=>{try{if(window.claude&&claude.use)sample=await claude.use('sample')}catch(e){}})();
+(async()=>{try{if(window.claude&&claude.use){ctts=await claude.use('tts');if(ctts){ctts.onLine(({id})=>{if(S.engine==='claude'){S.clIdx=+id;S.at=+id;mark(S.clIdx,0)}});ctts.onPosition(({ms})=>{if(S.engine==='claude'&&S.playing)mark(S.clIdx,ms/1000*14*S.rate)})}}}catch(e){}})();
+
+/* ---------- text helpers ---------- */
+const WRE=/'s(?=\s)|[A-Za-zÀ-ÿ]+(?:'[a-z]+)?/g;
+function toks(s){const out=[];let m,last=0;WRE.lastIndex=0;while((m=WRE.exec(s))){if(m.index>last)out.push({t:s.slice(last,m.index)});out.push({t:m[0],w:true,a:m.index});last=m.index+m[0].length}if(last<s.length)out.push({t:s.slice(last)});return out}
+function lookup(form,text){const f=form.toLowerCase();const g=(text&&text.gloss&&text.gloss[f])||GLOSS[f]||S.cache[f];return g?{lemma:g[0],en:g[1]}:null}
+function setProg(id,i,n){const p=S.prog[id]||{i:0,done:false};if(i>(p.max??-1)){if(p.max!=null||i>0)logDay('s');p.max=i}p.i=Math.min(i,n-1);if(i>=n-1)p.done=true;p.at=now();S.prog[id]=p;LS.set('dl.prog',S.prog)}
+
+/* ---------- speech ---------- */
+let voices=[];
+const score=v=>(/premium|enhanced|natural|neural/i.test(v.name)?4:0)+(/xander|claire|ellen|fenna|colette|maarten/i.test(v.name)?2:0)+(v.localService?1:0)+(/nl-NL/i.test(v.lang)?1:0);
+function loadVoices(){try{voices=speechSynthesis.getVoices().filter(v=>/^nl/i.test(v.lang)).sort((a,b)=>score(b)-score(a))}catch(e){voices=[]}}
+try{loadVoices();speechSynthesis.onvoiceschanged=loadVoices}catch(e){}
+const engine=()=>{const t=S.route&&S.route.text;if((S.voice===''||S.voice==='rec')&&hasRec(t))return 'rec';return S.voice==='claude'&&ctts?'claude':'browser'};
+const pickVoice=()=>voices.find(v=>v.name===S.voice)||voices[0]||null;
+function mark(si,ci){document.querySelectorAll('.w.cur').forEach(e=>e.classList.remove('cur'));const p=document.getElementById('p'+si);if(!p)return;
+  if(S.cur!==si){S.cur=si;if(slideNow()!==si)toSlide(si)}if(ci==null)return;let best=null;p.querySelectorAll('.w').forEach(e=>{if(+e.dataset.a<=ci)best=e});if(best)best.classList.add('cur')}
+let tick=null,gapT=null;
+function stopAll(){const was=S.engine;S.playing=false;S.cur=null;clearInterval(tick);clearTimeout(gapT);cancelAnimationFrame(raf);if(AU){AU.pause();AU.onended=null}try{speechSynthesis.cancel()}catch(e){}try{if(ctts&&was==='claude')ctts.stop()}catch(e){}document.querySelectorAll('.w.cur').forEach(e=>e.classList.remove('cur'));playBtn()}
+function playBtn(){const b=$('#play');if(b){b.innerHTML=S.playing?I.pause:I.play;b.setAttribute('aria-label',S.playing?'Pause':'Play')}}
+function playFrom(i){const t=S.route&&S.route.text;if(!t)return;stopAll();S.playing=true;S.engine=engine();playBtn();const only=S.mode==='one'||S.loop;
+  if(S.engine==='rec')return speakA(i);
+  if(S.engine==='claude'){const lines=(only?[t.s[i]]:t.s.slice(i)).map((p,k)=>({text:p[0],language:'nl',id:String(i+k)}));S.clIdx=i;S.at=i;mark(i,0);
+    ctts.speak(lines,{rate:Math.min(1.5,Math.max(.7,S.rate))}).catch(()=>{}).finally(()=>{if(S.engine==='claude'&&S.playing&&S.loop){gapT=setTimeout(()=>{if(S.playing&&S.loop)playFrom(i)},S.gap*1000+300);return}if(S.engine==='claude'&&S.playing){S.playing=false;S.cur=null;playBtn();document.querySelectorAll('.w.cur').forEach(e=>e.classList.remove('cur'));if(!only)toSlide(t.s.length)}});return}
+  speakB(i,only)}
+function speakB(i,only){const t=S.route&&S.route.text;if(!S.playing||!t)return;S.at=i;if(i>=t.s.length){stopAll();toSlide(t.s.length);return}
+  const u=new SpeechSynthesisUtterance(t.s[i][0]);u.lang='nl-NL';const v=pickVoice();if(v)u.voice=v;u.rate=S.rate;let got=false,t0=0;const cps=13.5*S.rate;
+  u.onstart=()=>{t0=performance.now();mark(i,0);clearInterval(tick);tick=setInterval(()=>{if(!got)mark(i,(performance.now()-t0)/1000*cps)},90)};
+  u.onboundary=e=>{if(e.name&&e.name!=='word')return;got=true;mark(i,e.charIndex)};
+  u.onend=()=>{clearInterval(tick);if(!S.playing)return;if(S.loop){gapT=setTimeout(()=>speakB(i,only),S.gap*1000+300);return}if(S.mode==='one'){stopAll();return}gapT=setTimeout(()=>speakB(i+1),S.gap*1000)};
+  u.onerror=()=>clearInterval(tick);
+  try{speechSynthesis.speak(u)}catch(e){stopAll()}}
+function speakA(i){const t=S.route&&S.route.text;if(!S.playing||!t)return;if(i>=t.s.length){stopAll();toSlide(t.s.length);return}
+  const k=akey(t,i);if(!k){S.engine='browser';return speakB(i,S.mode==='one'||S.loop)}S.at=i;const tm=AUD[k];
+  if(!AU){AU=new Audio();AU.preload='auto'}AU.onended=null;AU.src='audio/'+k+'.mp3';AU.playbackRate=S.rate;try{AU.preservesPitch=true}catch(e){}
+  mark(i,0);const loop=()=>{if(!S.playing)return;const ms=AU.currentTime*1000;let c=0;for(const [ci,st] of tm.w){if(st<=ms+40)c=ci;else break}mark(i,c);raf=requestAnimationFrame(loop)};
+  AU.onended=()=>{cancelAnimationFrame(raf);if(!S.playing)return;if(S.loop){gapT=setTimeout(()=>speakA(i),S.gap*1000+300);return}if(S.mode==='one'){stopAll();return}gapT=setTimeout(()=>speakA(i+1),S.gap*1000)};
+  AU.play().then(()=>{raf=requestAnimationFrame(loop)}).catch(()=>{S.engine='browser';speakB(i,S.mode==='one'||S.loop)})}
+// play just one word out of the recorded sentence
+function sayRecWord(t,si,a,slow){const k=akey(t,si);if(!k)return false;const w=AUD[k].w;const j=w.findIndex(x=>x[0]===a);if(j<0)return false;
+  const st=w[j][1]/1000,en=(w[j+1]?w[j+1][1]:AUD[k].d)/1000;stopAll();if(!AU)AU=new Audio();AU.src='audio/'+k+'.mp3';AU.playbackRate=slow?.6:1;
+  const go=()=>{AU.currentTime=Math.max(0,st-.02);AU.play().catch(()=>{});const chk=()=>{if(AU.currentTime>=en+.03||AU.paused){AU.pause();return}raf=requestAnimationFrame(chk)};raf=requestAnimationFrame(chk)};
+  if(AU.readyState>=1)go();else AU.addEventListener('loadedmetadata',go,{once:true});return true}
+function sayWord(w,r){try{if(engine()==='claude'){ctts.speak([{text:w,language:'nl'}],{rate:Math.min(1.5,Math.max(.7,r||S.rate))}).catch(()=>{});return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(w);u.lang='nl-NL';const v=pickVoice();if(v)u.voice=v;u.rate=r||Math.min(S.rate,.9);speechSynthesis.speak(u)}catch(e){}}
+
+/* ---------- shell ---------- */
+function badges(){const d=Object.values(S.words).filter(c=>(c.due||0)<=now()).length;const b=$('#due');b.textContent=d;b.hidden=!d}
+function setTab(t){if(S.tab===t&&!S.route){const sc=$('.scroll');if(sc)sc.scrollTo({top:0,behavior:reduce?'auto':'smooth'});return}stopAll();S.tab=t;S.route=null;render()}
+function open(route){stopAll();S.route=route;render()}
+function close(){stopAll();S.route=null;render()}
+function render(){closeSheet();document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===S.tab));badges();
+  const v=$('#view');const r=S.route;$('#app').classList.toggle('hide-tabs',!!r);
+  if(r&&r.name==='reader')v.innerHTML=readerHTML(r.text);else if(r&&r.name==='add')v.innerHTML=addHTML();else if(r&&r.name==='session')v.innerHTML=sessionHTML();
+  else v.innerHTML=S.tab==='read'?libHTML():S.tab==='words'?wordsHTML():reviewHTML();
+  const sc=v.querySelector('.scroll'),nb=v.querySelector('.nb.line');if(sc&&nb)sc.addEventListener('scroll',()=>nb.classList.toggle('shadow',sc.scrollTop>30),{passive:true});
+  if(r&&r.name==='reader')bindReel(r);if(r&&r.name==='session')setTimeout(autoSay,150)}
+const nav=(title,rr='')=>`<div class="nb line"><div class="l"></div><div class="t">${esc(title)}</div><div class="r">${rr}</div></div>`;
+
+/* ---------- library ---------- */
+function libHTML(){const lv=[['A1','A1'],['A2','A2'],['mine','My texts']];const list=allTexts().filter(t=>S.level==='mine'?t.mine:t.level===S.level&&!t.mine);
+  const recent=allTexts().filter(t=>S.prog[t.id]&&!S.prog[t.id].done&&S.prog[t.id].i>0).sort((a,b)=>S.prog[b.id].at-S.prog[a.id].at)[0];
+  const st=streak(),td=S.days[today()]||{s:0,r:0};
+  return nav('Read',`<button class="nbtn" data-act="add" aria-label="Add a text">${I.plus}</button>`)+`<div class="scroll"><h1 class="lt">Read</h1>
+  <div class="streak">${I.flame}<span><b>${st}-day streak</b> · today ${td.s||0} sentence${td.s===1?'':'s'}, ${td.r||0} review${td.r===1?'':'s'}</span></div>
+  ${recent?`<button class="cont" data-open="${esc(recent.id)}"><div class="tx"><small>Continue reading</small><b lang="nl">${esc(recent.title)}</b><span class="s">Sentence ${S.prog[recent.id].i+1} of ${recent.s.length} · ${esc(recent.level)}</span></div><span class="pp" aria-hidden="true">${I.play}</span></button>`:''}
+  <div class="seg" role="group" aria-label="Level">${lv.map(([k,l])=>`<button data-lv="${k}" aria-pressed="${S.level===k}">${l}</button>`).join('')}</div>
+  ${list.length?`<div class="list">${list.map(rowText).join('')}</div>`:''}
+  ${S.level==='mine'?(list.length?'':`<div class="empty">${I.book}<b>No texts of your own yet</b>Paste a Dutch article or story and it is split into sentences with an English translation and word meanings.</div>`)+`<button class="btn gray" data-act="add" style="margin-top:8px">${I.plus}Add a text</button>`
+   :`<p class="note">${S.level==='A1'?'A1: everyday topics in short sentences.':'A2: past tenses and slightly longer sentences.'} All texts were written for this app in natural Dutch.</p>`}</div>`}
+function rowText(t){const p=S.prog[t.id];const pct=p?Math.round((p.i+1)/t.s.length*100):0;
+  return `<button class="row" data-open="${esc(t.id)}"><div class="tx"><span class="h" lang="nl">${esc(t.title)}</span><span class="s">${esc(t.en||'')} · ${esc(t.kind||'')}</span>${p&&!p.done&&p.i>0?`<span class="pbar"><i style="width:${pct}%"></i></span>`:''}</div><span class="m">${t.s.length} sentences</span>${p&&p.done?I.check:I.chev}</button>`}
+
+/* ---------- reader ---------- */
+function readerHTML(t){const n=t.s.length;
+  return `<div class="nb"><div class="l"><button class="nbtn" data-act="close" aria-label="Back to Read">${I.back}<span>Read</span></button></div><div class="t on" lang="nl">${esc(t.title)}</div><div class="r"><button class="nbtn" data-act="settings" aria-label="Display and audio settings">${I.aa}</button></div></div>
+  <div class="rprog" aria-hidden="true">${t.s.map(()=>'<i></i>').join('')}</div>
+  <div class="reel ${transCls()} fs${S.fs}" id="reel">
+  ${t.s.map((p,i)=>`<section class="pair" id="p${i}" aria-label="Sentence ${i+1}"><p class="en">${esc(p[1])}</p><p class="nl" lang="nl">${toks(p[0]).map(k=>k.w?`<span class="w${S.words[wid((lookup(k.t,t)||{}).lemma||k.t)]?' saved':''}" data-a="${k.a}" data-s="${i}" role="button" tabindex="0">${esc(k.t)}</span>`:esc(k.t)).join('')}</p></section>`).join('')}
+  <section class="pair"><div class="end"><h2 lang="nl">Goed gedaan!</h2><p>You read all ${n} sentences. Words you saved are waiting in Words.</p>
+   <button class="btn" data-act="again">Read again</button><button class="btn gray" data-act="toReview">Review words</button>${t.mine?'<button class="btn gray" data-act="deltext" style="color:var(--red)">Delete this text</button>':''}
+   ${!voices.length&&!ctts?'<p class="note">No Dutch voice is installed on this device. On iPhone, add one in Settings → Accessibility → Spoken Content → Voices → Dutch.</p>':''}</div></section></div>
+  <div class="player"><div class="l"><button class="pill" data-act="speed" aria-label="Playback speed"><span id="spdl">${fmt(S.rate)}</span></button></div>
+   <div class="c"><button class="pl-ic" data-act="prev" aria-label="Previous sentence">${I.up}</button><button class="big" id="play" aria-label="Play">${I.play}</button><button class="pl-ic" data-act="next" aria-label="Next sentence">${I.down}</button></div>
+   <div class="r"><button class="pl-ic sm${S.loop?' on':''}" data-act="loop" aria-pressed="${S.loop}" aria-label="Repeat this sentence">${I.loop}</button>${enPill()}</div></div>`}
+const transCls=()=>S.trans==='hide'?'noen':S.trans==='blur'?'blur':'';
+const enPill=()=>`<button class="pill${S.trans!=='hide'?' on':''}" data-act="en" aria-label="Translation: ${S.trans}"><span>${S.trans==='show'?'EN':S.trans==='blur'?'Blur':'Off'}</span></button>`;
+function slideNow(){const r=$('#reel');return r?Math.round(r.scrollTop/r.clientHeight):0}
+let autoAt=0;
+function toSlide(i,smooth=true){const r=$('#reel');if(!r)return;const el=r.children[Math.min(i,r.children.length-1)];if(!el)return;autoAt=performance.now();r.scrollTo({top:el.offsetTop,behavior:smooth&&!reduce?'smooth':'auto'})}
+function bindReel(rt){const r=$('#reel'),t=rt.text,bars=[...document.querySelectorAll('.rprog i')];let tm=null;
+  const upd=()=>{const i=slideNow();bars.forEach((b,k)=>b.classList.toggle('on',k<=i));setProg(t.id,Math.min(i,t.s.length-1),t.s.length)};
+  r.addEventListener('scroll',()=>{clearTimeout(tm);tm=setTimeout(()=>{upd();if(S.playing&&performance.now()-autoAt>900&&S.cur!=null&&slideNow()!==S.cur)stopAll()},120)},{passive:true});
+  const start=rt.start||0;if(start)requestAnimationFrame(()=>{toSlide(start,false);upd()});else bars.forEach((b,k)=>b.classList.toggle('on',k===0))}
+
+/* ---------- add text ---------- */
+function addHTML(){return `<div class="nb"><div class="l"><button class="nbtn" data-act="close">Cancel</button></div><div class="t on">Add a text</div><div class="r"><button class="nbtn" data-act="doAdd" id="doAdd" style="font-weight:600"${sample?'':' disabled'}>Create</button></div></div>
+  <div class="scroll" style="padding-top:8px"><input class="tin" id="addTitle" placeholder="Title (optional)" aria-label="Title">
+  <textarea id="addBody" lang="nl" placeholder="Paste Dutch text here (up to 2,000 characters)" aria-label="Dutch text">${esc(LS.get('dl.draft',''))}</textarea>
+  <p class="note" id="addMsg">${sample?'Claude splits it into sentences and adds an English translation, a CEFR level and the meaning of every word. Takes about 30 seconds.':'Adding texts needs Claude, so it only works in the online version on claude.ai. Everything else here works offline.'}</p></div>`}
+async function addText(){const body=$('#addBody').value.trim().slice(0,2000),title=$('#addTitle').value.trim(),msg=$('#addMsg'),b=$('#doAdd');if(!body){msg.textContent='Paste some Dutch text first.';return}
+  b.disabled=true;b.textContent='Creating…';msg.textContent='Translating…';
+  try{const r=await sample.json(`You are a Dutch teacher. Here is a Dutch text:
+"""${body}"""
+Split it into sentences (keep the original Dutch exactly), translate each into natural English, estimate the CEFR level (A1, A2, B1, B2, C1), and build a glossary covering EVERY distinct word form in the text (lowercased key, letters and apostrophes only) with its dictionary form and a short English meaning fitting this text.
+Return JSON only: {"title": short Dutch title${title?' (use: '+JSON.stringify(title)+')':''}, "titleEn": English title, "level": "A2", "sentences": [{"nl": "...", "en": "..."}], "glossary": {"form": ["lemma", "meaning"]}}`,{modelTier:'default'});
+    if(!r||!Array.isArray(r.sentences)||!r.sentences.length)throw 0;
+    const gl={};if(r.glossary&&typeof r.glossary==='object')for(const [k,v] of Object.entries(r.glossary))if(Array.isArray(v))gl[String(k).toLowerCase()]=[String(v[0]??k),String(v[1]??'')];
+    const t={id:'u'+now().toString(36),mine:true,level:String(r.level||'?').slice(0,3),title:String(title||r.title||'My text'),en:String(r.titleEn||''),kind:'Added by you',added:now(),s:r.sentences.map(p=>[String(p.nl||''),String(p.en||'')]).filter(p=>p[0]),gloss:gl};
+    putText(t);LS.set('dl.draft','');S.level='mine';LS.set('dl.level','mine');open({name:'reader',text:t})}
+  catch(e){msg.textContent=e&&e.code==='rate_limited'?'Too many requests. Wait a moment and tap Create again.':'Something went wrong. Tap Create to try again.';b.disabled=false;b.textContent='Create'}}
+
+/* ---------- words ---------- */
+const mastered=c=>(c.box||0)>=4;
+function wordRows(){const q=S.q.trim().toLowerCase();
+  const w=Object.values(S.words).filter(c=>S.filter==='all'||(S.filter==='ok'?mastered(c):!mastered(c))).filter(c=>!q||(c.lemma+' '+c.en+' '+(c.w||'')).toLowerCase().includes(q)).sort((a,b)=>(b.added||0)-(a.added||0));
+  return w.length?`<div class="list">${w.map(c=>`<div class="row" data-word="${esc(c.id)}" role="button" tabindex="0"><div class="tx"><span class="h" lang="nl">${esc(c.lemma)}${mastered(c)?'<span class="tag">Known</span>':''}</span><span class="s">${esc(c.en)}</span></div><button class="ic44" data-sayw="${esc(c.lemma)}" aria-label="Pronounce ${esc(c.lemma)}">${I.spk}</button></div>`).join('')}</div><p class="note">${w.length} word${w.length===1?'':'s'}</p>`:'<p class="empty">No matching words.</p>'}
+function wordsHTML(){const all=Object.values(S.words);
+  return nav('Words',all.length?`<button class="nbtn" data-act="csv" aria-label="Copy words as CSV">${I.copy}</button>`:'')+`<div class="scroll"><h1 class="lt">Words</h1>
+  ${all.length?`<label class="search">${I.mag}<input id="q" type="search" placeholder="Search" value="${esc(S.q)}" autocomplete="off" aria-label="Search words"></label>
+  <div class="seg" role="group" aria-label="Filter">${[['all','All'],['learn','Learning'],['ok','Known']].map(([k,l])=>`<button data-filter="${k}" aria-pressed="${S.filter===k}">${l}</button>`).join('')}</div>
+  <div id="wl">${wordRows()}</div>`
+  :`<div class="empty">${I.book}<b>No saved words yet</b>Tap a word while reading and choose Save word. It shows up here with its example sentence.</div><button class="btn gray" data-tabgo="read">Start reading</button>`}</div>`}
+function copyCSV(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const rows=[['dutch','english','note','example','example_en','added']].concat(Object.values(S.words).map(c=>[c.lemma,c.en,c.ja||'',c.ex||'',c.exEn||'',new Date(c.added||0).toLocaleDateString()]));
+  const txt=rows.map(r=>r.map(q).join(',')).join('\n');navigator.clipboard.writeText(txt).then(()=>toast(`Copied ${rows.length-1} word${rows.length===2?'':'s'} as CSV`),()=>toast('Copy failed'))}
+
+/* ---------- review ---------- */
+const IV=[0,1,3,7,14,30,60];
+const dueList=()=>Object.values(S.words).filter(c=>(c.due||0)<=now()).sort((a,b)=>(a.due||0)-(b.due||0));
+function reviewHTML(){const all=Object.values(S.words),d=dueList().length;
+  return nav('Review')+`<div class="scroll"><h1 class="lt">Review</h1>
+  ${all.length?`<div class="hero"><span>Due today</span><b>${d}</b><span>${d?(d===1?'word is waiting':'words are waiting'):'All done for today'}</span>
+   <div class="stats"><div><b>${all.length}</b><span>Saved</span></div><div><b>${all.filter(c=>!mastered(c)).length}</b><span>Learning</span></div><div><b>${all.filter(mastered).length}</b><span>Known</span></div></div></div>
+  <div class="seg s3" role="group" aria-label="Card direction">${[['nl','Dutch → English'],['en','English → Dutch'],['ear','Listening']].map(([k,l])=>`<button data-dir="${k}" aria-pressed="${S.dir===k}">${l}</button>`).join('')}</div>
+  <div class="gl" style="background:var(--bg2)"><label class="row"><span class="tx">Play audio automatically</span><input type="checkbox" class="sw" id="setAuto"${S.auto?' checked':''}></label></div>
+  ${d?'<button class="btn" data-act="start">Start review</button>':'<button class="btn gray" data-act="startAll">Review all words anyway</button>'}
+  <p class="note">Words you know come back less often: after 1, 3, 7, 14, 30 and 60 days. Keyboard: space to flip, 1/2/3 to answer.</p>`
+  :`<div class="empty">${I.cards}<b>No cards yet</b>Words you save while reading become flashcards here.</div><button class="btn gray" data-tabgo="read">Start reading</button>`}</div>`}
+let RS=null;
+function startSession(all){const q=all?Object.values(S.words).sort(()=>Math.random()-.5):dueList();if(!q.length)return;RS={q:q.map(c=>c.id),total:q.length,done:0,flip:false};open({name:'session'})}
+function sessionHTML(){const id=RS.q.find(x=>S.words[x]);const c=id&&S.words[id];const pct=Math.round(RS.done/RS.total*100);
+  const top=`<div class="rv-top"><button class="nbtn" data-act="endSession" aria-label="End review"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span class="pbar"><i style="width:${pct}%"></i></span><span class="n">${RS.done}/${RS.total}</span></div>`;
+  if(!c)return top+`<div class="card"><div class="q sm">Nice work!</div><div class="a" style="color:var(--label2)">You reviewed ${RS.total} word${RS.total===1?'':'s'}.</div></div><div class="showa"><button class="btn" data-act="endSession">Done</button></div>`;
+  const q=S.dir==='nl'?`<div class="q" lang="nl">${esc(c.lemma)}</div>`:S.dir==='en'?`<div class="q sm">${esc(c.en)}</div>`:`<span class="listen" data-act="sayc" data-say="${esc(c.lemma)}">${I.spk}</span>`;
+  const a=`<div class="q" lang="nl">${esc(c.lemma)}</div><div class="a">${esc(c.en)}</div>${c.ja?`<div class="exen">${esc(c.ja)}</div>`:''}${c.ex?`<div class="ex" lang="nl">${hlEx(c)}</div><div class="exen">${esc(c.exEn||'')}</div>`:''}<div class="hint">Tap to hear it again</div>`;
+  const nx=IV[Math.min((c.box||0)+1,IV.length-1)];
+  return top+`<button class="card${RS.flip?' flip':''}" data-act="${RS.flip||S.dir==='ear'?'sayc':'flip'}" data-say="${esc(c.lemma)}">${RS.flip?a:q+`<div class="hint">${S.dir==='ear'?'Listen, then say what it means':'Tap Show answer when you know it'}</div>`}</button>
+  ${RS.flip?`<div class="grade"><button class="g0" data-g="0">Again<small>10 min</small></button><button class="g1" data-g="1">Hard<small>1 day</small></button><button class="g2" data-g="2">Good<small>${nx} day${nx===1?'':'s'}</small></button></div>`:`<div class="showa"><button class="btn" data-act="flip">Show answer</button></div>`}`}
+function autoSay(){if(!S.auto||!RS)return;const id=RS.q.find(x=>S.words[x]);if(!id)return;if(S.dir==='ear'?!RS.flip:RS.flip||S.dir==='nl')sayWord(S.words[id].lemma)}
+function hlEx(c){const f=(c.w||c.lemma).toLowerCase();return toks(c.ex).map(k=>k.w&&k.t.toLowerCase()===f?`<span style="color:var(--tint)">${esc(k.t)}</span>`:esc(k.t)).join('')}
+function grade(g){const id=RS.q.find(x=>S.words[x]);if(!id)return;const c={...S.words[id]};const b=c.box||0;
+  if(g===0){c.box=0;c.due=now()+10*6e4}else if(g===1){c.box=Math.max(1,b);c.due=now()+DAY}else{c.box=Math.min(b+1,IV.length-1);c.due=now()+IV[c.box]*DAY}
+  c.seen=(c.seen||0)+1;putWord(c);logDay('r');RS.q=RS.q.filter(x=>x!==id);if(g===0)RS.q.push(id);else RS.done++;RS.flip=false;render()}
+
+/* ---------- sheets ---------- */
+const sheetOpen=()=>$('#sheet').classList.contains('on');
+function showSheet(html){const s=$('#sheet');s.innerHTML='<div class="grab" aria-hidden="true"></div>'+html;s.classList.add('on');$('#scrim').classList.add('on')}
+function closeSheet(){const s=$('#sheet');if(!s.classList.contains('on'))return;s.classList.remove('on');$('#scrim').classList.remove('on');S.ws=null;document.querySelectorAll('.w.sel').forEach(e=>e.classList.remove('sel'))}
+function paintWord(){const x=S.ws;if(!x)return;const id=wid(x.lemma),saved=!!S.words[id];
+  showSheet(`<div class="sh-head"><div class="tx"><div class="hw" lang="nl">${esc(x.form)}</div>${x.lemma.toLowerCase()!==x.form.toLowerCase()?`<div class="lem">Dictionary form: <span lang="nl">${esc(x.lemma)}</span></div>`:''}</div>
+   <button class="slow" data-act="sayslow" aria-label="Pronounce slowly">Slow</button><button class="circ spk" data-act="sayws" aria-label="Pronounce"><span>${I.spk}</span></button><button class="circ" data-act="closeSheet" aria-label="Close"><span>${I.x}</span></button></div>
+   ${x.en?`<div class="mean">${esc(x.en)}</div>`:x.busy?'<div class="sk" style="width:60%;margin:18px 0"></div>':'<div class="mean" style="color:var(--label2)">Not in the dictionary</div>'}
+   ${x.ex?`<p class="ctx" lang="nl">${esc(x.ex)}</p>`:''}
+   ${x.ja?`<div class="ja">${esc(x.ja)}</div>`:x.busy?'<div class="ja"><div class="sk"></div><div class="sk" style="width:70%"></div></div>':''}
+   <div class="stack">${saved?`<button class="btn gray" data-act="toggleSave" style="color:var(--red)">Remove from Words</button>`:`<button class="btn" data-act="toggleSave">${I.plus}Save word</button>`}
+   ${sample&&!x.ja?`<button class="btn gray" data-act="ask"${x.busy?' disabled':''}>${I.spark}${x.busy?'Thinking…':'Explain in detail'}</button>`:''}</div>`)}
+async function ask(meaningOnly){const x=S.ws;if(!x||!sample||x.busy)return;x.busy=true;paintWord();
+  try{const r=await sample.json(`You are a friendly Dutch teacher for an English-speaking learner.
+Dutch sentence: "${x.ex||x.lemma}"
+English translation: "${x.exEn||''}"
+Word: "${x.form}"
+Return JSON only: {"lemma": dictionary form of the word, "en": short English meaning in this context (max 8 words), "ja": English explanation in 1-3 short sentences: meaning in this sentence, part of speech/conjugation (e.g. which verb form), and any useful usage note or set phrase}`,{modelTier:'default'});
+    if(S.ws!==x)return;if(r&&r.lemma&&!x.fixed)x.lemma=String(r.lemma);if(r&&r.en&&(!x.en||meaningOnly))x.en=String(r.en);if(r&&r.ja)x.ja=String(r.ja);
+    if(r&&r.en&&!lookup(x.form,S.route&&S.route.text)){S.cache[x.form.toLowerCase()]=[x.lemma,x.en];LS.set('dl.lookup',S.cache)}
+    const id=wid(x.lemma);if(S.words[id]&&x.ja&&!S.words[id].ja)putWord({...S.words[id],ja:x.ja})}
+  catch(e){if(S.ws!==x)return;x.ja=e&&e.code==='rate_limited'?'Too many requests. Try again in a moment.':'Could not get an explanation.'}
+  x.busy=false;if(S.ws===x)paintWord()}
+function toggleSave(){const x=S.ws;const id=wid(x.lemma);if(S.words[id]){delWord(id);toast('Removed from Words')}else{
+  putWord({id,lemma:x.lemma,w:x.form,en:x.en||'(no meaning yet)',ja:x.ja||'',ex:x.ex||'',exEn:x.exEn||'',src:x.src||'',added:now(),box:0,due:now()});toast('Saved to Words')}
+  if(x.fromList){render();return}
+  paintWord();document.querySelectorAll('.w').forEach(e=>{const g=lookup(e.textContent,S.route&&S.route.text);e.classList.toggle('saved',!!S.words[wid(g?g.lemma:e.textContent)])})}
+function settingsSheet(){const vs=voices.map(v=>`<option value="${esc(v.name)}"${S.voice===v.name?' selected':''}>${esc(v.name.replace(/\s*\(.*\)/,''))}</option>`).join('');
+  const seg=(key,opts)=>`<div style="padding:0 12px 12px"><div class="seg" style="margin:0;background:light-dark(#e3e3e8,#3a3a3c)">${opts.map(([v,l])=>`<button data-set="${key}" data-val="${v}" aria-pressed="${String(S[key])===String(v)}">${l}</button>`).join('')}</div></div>`;
+  showSheet(`<div class="ttl">Display and audio</div>
+  <div class="gl"><div class="row" style="cursor:default"><span class="tx">Translation</span></div>${seg('trans',[['show','Show'],['blur','Blur'],['hide','Hide']])}
+  <div class="row" style="cursor:default"><span class="tx">Text size</span></div>${seg('fs',[['S','Small'],['M','Medium'],['L','Large']])}</div>
+  <div class="gl"><button class="row" data-act="speed"><span class="tx">Speed</span><span class="v" id="spdv">${fmt(S.rate)}</span>${I.chev}</button>
+  <div class="row" style="cursor:default"><span class="tx">Pause between sentences</span></div>${seg('gap',[[0,'0s'],[0.5,'0.5s'],[1,'1s'],[2,'2s'],[3,'3s']])}
+  <label class="row"><span class="tx">Stop after each sentence</span><input type="checkbox" class="sw" id="setMode"${S.mode==='one'?' checked':''}></label>
+  <label class="row"><span class="tx">Voice</span><select id="setVoice">${Object.keys(AUD).length?`<option value="rec"${S.voice===''||S.voice==='rec'?' selected':''}>Natural (recorded)</option>`:''}${vs}${ctts?`<option value="claude"${S.voice==='claude'?' selected':''}>Claude</option>`:''}${!vs&&!ctts?'<option>None</option>':''}</select></label></div>
+  <p class="note" style="margin:0 4px">Word highlighting is most accurate with the Dutch voices built into iPhone and Mac. For a more natural sound, download an Enhanced or Premium Dutch voice in Settings → Accessibility → Spoken Content → Voices → Dutch. With the Claude voice, highlighting is approximate. In Blur mode, tap the translation to reveal it.</p>`)}
+function speedSheet(){const P=[0.5,0.75,0.9,1,1.25];
+  showSheet(`<div class="ttl">Playback speed</div><div class="spd" id="spdbig">${fmt(S.rate)}</div><p class="spd-sub" id="spdsub">${spdWord()}</p>
+  <div class="sl"><button class="step" data-step="-0.05" aria-label="Slower">−</button><input type="range" id="spdr" min="0.5" max="1.5" step="0.05" value="${S.rate}" aria-label="Speed"><button class="step" data-step="0.05" aria-label="Faster">+</button></div>
+  <div class="chips">${P.map(r=>`<button data-preset="${r}" aria-pressed="${Math.abs(S.rate-r)<.001}">${fmt(r)}</button>`).join('')}</div>
+  <p class="note" style="margin:8px 4px 0">Changes apply right away, also while playing. Steps of 0.05 from 0.5× to 1.5×.</p>`)}
+const spdWord=()=>S.rate<.7?'Very slow':S.rate<.9?'Slow':S.rate<1.05?'Natural':S.rate<1.25?'Fast':'Very fast';
+let rateT=null;
+function setRate(r){S.rate=Math.min(1.5,Math.max(.5,Math.round(r*20)/20));LS.set('dl.rate',S.rate);
+  const f=fmt(S.rate);for(const id of ['spdbig','spdl','spdv']){const e=document.getElementById(id);if(e)e.textContent=f}
+  const sub=$('#spdsub');if(sub)sub.textContent=spdWord();const rg=$('#spdr');if(rg&&+rg.value!==S.rate)rg.value=S.rate;
+  document.querySelectorAll('[data-preset]').forEach(b=>b.setAttribute('aria-pressed',Math.abs(S.rate-b.dataset.preset)<.001));
+  if(AU&&S.engine==='rec'&&S.playing){AU.playbackRate=S.rate;return}if(S.playing){clearTimeout(rateT);rateT=setTimeout(()=>{if(S.playing)playFrom(S.at??S.cur??slideNow())},250)}}
+function setTrans(v){S.trans=v;LS.set('dl.trans',v);const r=$('#reel');if(r){r.classList.remove('noen','blur');const c=transCls();if(c)r.classList.add(c)}const p=document.querySelector('[data-act=en]');if(p)p.outerHTML=enPill();
+  document.querySelectorAll('[data-set=trans]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.val===v))}
+
+/* ---------- events ---------- */
+function act(a,T){switch(a){
+  case 'add':return open({name:'add'});
+  case 'close':return close();
+  case 'doAdd':return addText();
+  case 'settings':return settingsSheet();
+  case 'closeSheet':return closeSheet();
+  case 'speed':return speedSheet();
+  case 'en':return setTrans({show:'blur',blur:'hide',hide:'show'}[S.trans]);
+  case 'loop':S.loop=!S.loop;T.classList.toggle('on',S.loop);T.setAttribute('aria-pressed',S.loop);toast(S.loop?'Repeating this sentence':'Repeat off');if(S.playing&&!S.loop&&S.mode!=='one'){/* continue normally after current */}return;
+  case 'sayslow':if(S.ws.rec&&sayRecWord(S.route.text,S.ws.rec[0],S.ws.rec[1],true))return;return sayWord(S.ws.form,.55);
+  case 'csv':return copyCSV();
+  case 'prev':case 'next':stopAll();return toSlide(Math.max(0,slideNow()+(a==='next'?1:-1)));
+  case 'again':stopAll();return toSlide(0,false);
+  case 'toReview':S.tab='review';return close();
+  case 'deltext':delText(S.route.text.id);S.level='mine';return close();
+  case 'sayws':if(S.ws.rec&&sayRecWord(S.route.text,S.ws.rec[0],S.ws.rec[1]))return;return sayWord(S.ws.form);
+  case 'toggleSave':return toggleSave();
+  case 'ask':return ask(false);
+  case 'start':return startSession(false);
+  case 'startAll':return startSession(true);
+  case 'flip':if(RS.flip)return;RS.flip=true;return render();
+  case 'sayc':return sayWord(T.dataset.say);
+  case 'endSession':RS=null;S.route=null;return render();
+}}
+document.addEventListener('click',e=>{if(e.target.id==='scrim')return closeSheet();const enp=e.target.closest('.blur .en');if(enp){enp.parentElement.classList.toggle('rev');return}const T=e.target.closest('button,[data-word],.w,[data-act]');if(!T)return;const d=T.dataset;
+  if(d.tab)return setTab(d.tab);
+  if(d.tabgo)return setTab(d.tabgo);
+  if(T.id==='play'){if(S.playing)return stopAll();const t=S.route.text,i=slideNow();return playFrom(i>=t.s.length?0:i)}
+  if(d.sayw){e.stopPropagation();return sayWord(d.sayw)}
+  if(d.act)return act(d.act,T);
+  if(d.lv){S.level=d.lv;LS.set('dl.level',S.level);return render()}
+  if(d.open){const t=getText(d.open);const p=S.prog[t.id];return open({name:'reader',text:t,start:p&&!p.done?p.i:0})}
+  if(d.filter){S.filter=d.filter;document.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',b===T));$('#wl').innerHTML=wordRows();return}
+  if(d.dir){S.dir=d.dir;LS.set('dl.dir',S.dir);document.querySelectorAll('[data-dir]').forEach(b=>b.setAttribute('aria-pressed',b===T));return}
+  if(d.step)return setRate(S.rate+ +d.step);
+  if(d.preset)return setRate(+d.preset);
+  if(d.set){const k=d.set,v=k==='gap'?+d.val:d.val;if(k==='trans')return setTrans(v);S[k]=v;LS.set('dl.'+k,v);document.querySelectorAll(`[data-set=${k}]`).forEach(b=>b.setAttribute('aria-pressed',b===T));
+    if(k==='fs'){const r=$('#reel');if(r){r.classList.remove('fsS','fsM','fsL');r.classList.add('fs'+v)}}return}
+  if(d.g)return grade(+d.g);
+  if(T.classList.contains('w')){const t=S.route.text,si=+d.s,g=lookup(T.textContent,t);document.querySelectorAll('.w.sel').forEach(x=>x.classList.remove('sel'));
+    S.ws={form:T.textContent,lemma:g?g.lemma:T.textContent,en:g?g.en:'',ja:'',ex:t.s[si][0],exEn:t.s[si][1],src:t.title,rec:akey(t,si)?[si,+d.a]:null};paintWord();T.classList.add('sel');if(!g)ask(true);return}
+  if(d.word){const c=S.words[d.word];if(c){S.ws={form:c.lemma,lemma:c.lemma,en:c.en,ja:c.ja||'',ex:c.ex,exEn:c.exEn,fixed:true,fromList:true};paintWord()}return}
+});
+document.addEventListener('keydown',e=>{const tg=e.target.tagName;
+  if(e.key==='Escape'&&sheetOpen())return closeSheet();
+  if((e.key==='Enter'||e.key===' ')&&(e.target.classList.contains('w')||e.target.dataset.word)){e.preventDefault();e.target.click();return}
+  if(/INPUT|TEXTAREA|SELECT/.test(tg)||sheetOpen())return;
+  const r=S.route;
+  if(r&&r.name==='reader'){if(e.key===' '&&tg!=='BUTTON'){e.preventDefault();$('#play').click()}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();act(e.key==='ArrowDown'?'next':'prev')}}
+  if(r&&r.name==='session'){if(e.key===' '&&!RS.flip&&tg!=='BUTTON'){e.preventDefault();act('flip')}else if(RS.flip&&'123'.includes(e.key))grade(+e.key-1)}});
+document.addEventListener('change',e=>{const id=e.target.id;
+  if(id==='setAuto'){S.auto=e.target.checked;LS.set('dl.auto',S.auto)}
+  if(id==='setMode'){S.mode=e.target.checked?'one':'all';LS.set('dl.mode',S.mode)}
+  if(id==='setVoice'){S.voice=e.target.value;LS.set('dl.voice',S.voice);stopAll()}});
+document.addEventListener('input',e=>{if(e.target.id==='addBody')LS.set('dl.draft',e.target.value);if(e.target.id==='q'){S.q=e.target.value;$('#wl').innerHTML=wordRows()}if(e.target.id==='spdr')setRate(+e.target.value)});
+{let y0=null;const s=$('#sheet');
+ s.addEventListener('touchstart',e=>{y0=s.scrollTop<=0?e.touches[0].clientY:null},{passive:true});
+ s.addEventListener('touchmove',e=>{if(y0==null)return;const dy=e.touches[0].clientY-y0;if(dy>0){s.style.transition='none';s.style.transform=`translateY(${dy}px)`}},{passive:true});
+ s.addEventListener('touchend',e=>{if(y0==null)return;const dy=e.changedTouches[0].clientY-y0;y0=null;s.style.transition='';s.style.transform='';if(dy>90)closeSheet()})}
+render();
+}
+</script>
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+</body>
+</html>
