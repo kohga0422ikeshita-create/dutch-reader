@@ -292,6 +292,53 @@ textarea{width:100%;min-height:240px;border:0;border-radius:12px;background:var(
 @keyframes shake{0%,100%{transform:none}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
 @keyframes popin{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.mode,.opt,.tile,.bigring,.qbody.enter>*,.fb{animation:none!important}}
+/* ===== sentence writing ===== */
+.wdots{flex:1;display:flex;gap:6px;justify-content:center}
+.wdots i{width:8px;height:8px;border-radius:4px;background:var(--bg3);transition:all .35s var(--out)}
+.wdots i.d{background:var(--tint)}.wdots i.c{width:26px;background:var(--tint)}
+.wbody{flex:1;overflow:auto;padding:4px 16px 8px;display:flex;flex-direction:column}
+.wbody.enter>*{animation:fadeup .38s var(--out) both}.wbody.enter>*:nth-child(2){animation-delay:.05s}.wbody.enter>*:nth-child(3){animation-delay:.1s}
+.wchip{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 10px}
+.wchip span{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--label2)}
+.wchip button{font-size:13px;font-weight:600;color:var(--tint);padding:6px 10px;border-radius:10px;background:var(--tint-bg)}
+.wprompt{font-family:var(--round);font-size:26px;font-weight:800;line-height:1.25;letter-spacing:-.015em;margin:4px 2px 16px}
+.wprompt.lis{display:flex;align-items:center;justify-content:center;gap:14px;padding:6px 0 14px}.wprompt .listen{border:0;cursor:pointer}
+.wbox{position:relative;border-radius:20px;background:var(--card);border:2px solid transparent;transition:border-color .2s}
+.wbox:focus-within{border-color:var(--tint)}.wbox.chk{border-color:var(--sep)}
+.wback,.wbox textarea{font:600 21px/1.5 var(--round);letter-spacing:0;padding:14px 16px;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal;min-height:110px;margin:0;border:0;tab-size:4}
+.wback{color:var(--label)}
+.wbox textarea{position:absolute;inset:0;width:100%;height:100%;background:transparent;color:transparent;-webkit-text-fill-color:transparent;caret-color:var(--tint);resize:none;outline:none;overflow:hidden;appearance:none;-webkit-appearance:none;border-radius:20px}
+.wback .ghost{color:var(--label3);letter-spacing:.06em}
+.wback .w-bad{color:var(--red);text-decoration:underline wavy;text-decoration-thickness:1.5px;text-underline-offset:4px}
+.wback .w-acc{text-decoration:underline wavy var(--yellow);text-decoration-thickness:1.5px;text-underline-offset:4px}
+.wback .w-hint{color:var(--tint)}
+.wmeta{display:flex;align-items:center;justify-content:space-between;margin:10px 4px 12px;font-size:13px;color:var(--label2);font-variant-numeric:tabular-nums}
+.wpips{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:60%}
+.wpips i{width:7px;height:7px;border-radius:50%;background:var(--bg3);transition:background .2s,transform .25s var(--spring)}
+.wpips i.p-ok{background:var(--green);transform:scale(1.15)}.wpips i.p-acc{background:var(--yellow)}.wpips i.p-bad{background:var(--red)}
+.wtools{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.wtools button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 4px;border-radius:14px;background:var(--card);font-size:12px;font-weight:600;color:var(--label);transition:transform .18s var(--out)}
+.wtools button:active{transform:scale(.94)}
+.wtools svg{width:20px;height:20px;fill:none;stroke:var(--tint);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.wtools button:last-child svg{fill:var(--tint);stroke:none}
+.wkeys{display:grid;grid-template-columns:repeat(9,1fr);gap:5px;margin-top:10px}
+.wkeys button{height:40px;border-radius:10px;background:var(--card);font:600 18px/1 var(--round);box-shadow:0 1px 0 var(--sep);transition:transform .12s,background .12s}
+.wkeys button:active{transform:translateY(1px) scale(.94);background:var(--tint-bg)}
+.wres{margin-top:2px;animation:fadeup .35s var(--out) both}
+.wsc{display:flex;align-items:baseline;gap:10px;margin:0 4px 8px}.wsc b{font-family:var(--round);font-size:28px;font-weight:800}.wsc span{font-size:15px;color:var(--label2)}
+.wsc.g b{color:var(--green)}.wsc.y b{color:var(--yellow)}.wsc.r b{color:var(--red)}
+.wans{font-family:var(--round);font-size:19px;font-weight:700;line-height:1.5;margin:0 4px}
+.wans .a-bad,.wans .a-miss{color:var(--red);background:light-dark(#d7001514,#ff69611f);border-radius:5px;padding:0 2px}
+.wans .a-acc{color:var(--yellow)}
+.wen{color:var(--label2);margin:6px 4px 0;font-size:15px}
+.wsum .tx .h{font-size:15px;font-weight:600}.wsum .tx .s{font-size:13px}
+.sc{font-weight:800;font-family:var(--round);font-variant-numeric:tabular-nums;padding:0 12px 0 6px}.sc.g{color:var(--green)}.sc.y{color:var(--yellow)}.sc.r{color:var(--red)}
+.wcard{display:flex;align-items:center;gap:14px;width:100%;padding:16px 18px;border-radius:20px;background:var(--card);text-align:left;margin:0 0 16px;transition:transform .18s var(--out)}
+.wcard:active{transform:scale(.97)}.wcard:disabled{opacity:.5}
+.wcard .mi{width:44px;height:44px;border-radius:14px;background:var(--tint-bg);display:grid;place-items:center;flex:none}
+.wcard .mi svg{width:24px;height:24px;fill:none;stroke:var(--tint);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.wcard b{display:block;font-family:var(--round);font-size:17px}.wcard small{font-size:13px;color:var(--label2)}
+@media(prefers-reduced-motion:reduce){.wbody.enter>*,.wres{animation:none!important}}
 /* ===== v2: refined look and motion ===== */
 :root{--tint:light-dark(#2448b8,#8aa6ff);--tint-bg:light-dark(#2448b81a,#8aa6ff29);--hl:light-dark(#dfe7fb,#24345f);
 --round:ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
@@ -557,7 +604,7 @@ function open(route){stopAll();S.route=route;render('push')}
 function close(){stopAll();S.route=null;render('pop')}
 function render(anim){closeSheet();document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===S.tab));$('.tabs').style.setProperty('--i',['read','words','review'].indexOf(S.tab));badges();
   const v=$('#view');const r=S.route;$('#app').classList.toggle('hide-tabs',!!r);$('#app').scrollTop=0;
-  if(r&&r.name==='reader')v.innerHTML=readerHTML(r.text);else if(r&&r.name==='add')v.innerHTML=addHTML();else if(r&&r.name==='session')v.innerHTML=sessionHTML();else if(r&&r.name==='set')v.innerHTML=setHTML(r);else if(r&&r.name==='quiz')v.innerHTML=quizHTML();
+  if(r&&r.name==='reader')v.innerHTML=readerHTML(r.text);else if(r&&r.name==='add')v.innerHTML=addHTML();else if(r&&r.name==='session')v.innerHTML=sessionHTML();else if(r&&r.name==='set')v.innerHTML=setHTML(r);else if(r&&r.name==='quiz')v.innerHTML=quizHTML();else if(r&&r.name==='write')v.innerHTML=writeHTML();
   else v.innerHTML=S.tab==='read'?libHTML():S.tab==='words'?wordsHTML():reviewHTML();
   const sc=v.querySelector('.scroll'),nb=v.querySelector('.nb.line');if(sc&&nb)sc.addEventListener('scroll',()=>nb.classList.toggle('shadow',sc.scrollTop>30),{passive:true});
   v.classList.remove('in-push','in-pop','in-fade');if(anim&&!reduce){void v.offsetWidth;v.classList.add('in-'+anim)}syncSegs(v);
@@ -588,7 +635,7 @@ function readerHTML(t){const n=t.s.length;
   <div class="reel ${transCls()} fs${S.fs}" id="reel">
   ${t.s.map((p,i)=>`<section class="pair" id="p${i}" aria-label="Sentence ${i+1}"><p class="en">${esc(p[1])}</p><p class="nl" lang="nl"><span class="glide" aria-hidden="true"></span>${toks(p[0]).map(k=>k.w?`<span class="w${S.words[wid((lookup(k.t,t)||{}).lemma||k.t)]?' saved':''}" data-a="${k.a}" data-s="${i}" role="button" tabindex="0">${esc(k.t)}</span>`:esc(k.t)).join('')}</p></section>`).join('')}
   <section class="pair"><div class="end"><h2 lang="nl">Goed gedaan!</h2><p>You read all ${n} sentences. Words you saved are waiting in Words.</p>
-   <button class="btn" data-act="again">Read again</button><button class="btn gray" data-act="toReview">Review words</button>${t.mine?'<button class="btn gray" data-act="deltext" style="color:var(--red)">Delete this text</button>':''}
+   <button class="btn" data-act="again">Read again</button><button class="btn gray" data-act="wtext">${QI.pen}Write these sentences</button><button class="btn gray" data-act="toReview">Review words</button>${t.mine?'<button class="btn gray" data-act="deltext" style="color:var(--red)">Delete this text</button>':''}
    ${!voices.length&&!ctts?'<p class="note">No Dutch voice is installed on this device. On iPhone, add one in Settings → Accessibility → Spoken Content → Voices → Dutch.</p>':''}</div></section></div>
   <div class="player"><div class="l"><button class="pill" data-act="speed" aria-label="Playback speed"><span id="spdl">${fmt(S.rate)}</span></button></div>
    <div class="c"><button class="pl-ic" data-act="prev" aria-label="Previous sentence">${I.up}</button><button class="big" id="play" aria-label="Play">${I.play.replace('<svg','<svg class="ic-play"')}${I.pause.replace('<svg','<svg class="ic-pause"')}</button><button class="pl-ic" data-act="next" aria-label="Next sentence">${I.down}</button></div>
@@ -639,7 +686,9 @@ function copyCSV(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const row
 const IV=[0,1,3,7,14,30,60];
 const dueList=()=>Object.values(S.words).filter(c=>(c.due||0)<=now()).sort((a,b)=>(a.due||0)-(b.due||0));
 function reviewHTML(){const all=Object.values(S.words),d=dueList().length;
-  return nav('Review')+`<div class="scroll"><h1 class="lt">Review</h1>
+  const wp=writePool().length,wa=S.wstat.n?Math.round(S.wstat.sum/S.wstat.n):null;
+  const wcard=`<button class="wcard" data-act="wstart"${wp?'':' disabled'}><span class="mi">${QI.pen}</span><span style="flex:1"><b>Sentence writing</b><small>${wp?`Translate 5 sentences you've read into Dutch${wa!=null?` · avg ${wa}%`:''}`:'Read a text first to unlock'}</small></span><svg class="chev" viewBox="0 0 8 14"><path d="M1 1l6 6-6 6"/></svg></button>`;
+  return nav('Review')+`<div class="scroll"><h1 class="lt">Review</h1>${wcard}
   ${all.length?`<div class="hero"><span>Due today</span><b>${d}</b><span>${d?(d===1?'word is waiting':'words are waiting'):'All done for today'}</span>
    <div class="stats"><div><b>${all.length}</b><span>Saved</span></div><div><b>${all.filter(c=>!mastered(c)).length}</b><span>Learning</span></div><div><b>${all.filter(mastered).length}</b><span>Known</span></div></div></div>
   <div class="seg s3" role="group" aria-label="Card direction">${[['nl','Dutch → English'],['en','English → Dutch'],['ear','Listening']].map(([k,l])=>`<button data-dir="${k}" aria-pressed="${S.dir===k}">${l}</button>`).join('')}</div>
@@ -673,6 +722,10 @@ const QI={
  tf:'<svg viewBox="0 0 24 24"><path d="M4 12.5l3.5 3.5L14 9"/><path d="M15 15l5 5M20 15l-5 5"/></svg>',
  test:'<svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>',
  star:'<svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg>',
+ hint:'<svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>',
+ undo:'<svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>',
+ clear:'<svg viewBox="0 0 24 24"><path d="M20 20H9L4 15l9.5-9.5a2 2 0 0 1 2.8 0l3.2 3.2a2 2 0 0 1 0 2.8L12 19"/><path d="M8.5 10.5l5 5"/></svg>',
+ pen:'<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M14 20h6"/></svg>',
  shuffle:'<svg viewBox="0 0 24 24"><path d="M4 7h3.5c4 0 5 10 9 10H20M4 17h3.5c1.6 0 2.7-1.6 3.6-3.5M14 9.5C14.8 8 15.6 7 16.5 7H20M17.5 4.5L20 7l-2.5 2.5M17.5 14.5L20 17l-2.5 2.5"/></svg>'};
 const MODES=[['cards','Flashcards','Flip and sort'],['mc','Multiple choice','Pick the meaning'],['write','Write','Type the Dutch'],['ear','Listen','Type what you hear'],['match','Match','Race the clock'],['tf','True or false','Quick checks'],['test','Test','Mixed, scored']];
 const SET_N=20;
@@ -774,12 +827,68 @@ function tileTap(i){if(Q.gone.includes(i))return;if(Q.sel==null||Q.sel===i){Q.se
     const nl=a.nl?a:b;sayWord(nl.t);setTimeout(()=>{paintTiles();if(Q.gone.length===Q.tiles.length){finish();render()}},260)}
   else{Q.pen+=1000;const els=[Q.sel,i].map(x=>document.querySelector(`[data-tile="${x}"]`));els.forEach(e=>{if(e){e.classList.remove('miss');void e.offsetWidth;e.classList.add('miss')}});Q.sel=null;setTimeout(paintTiles,380)}}
 function paintTiles(){document.querySelectorAll('[data-tile]').forEach(e=>{const i=+e.dataset.tile;e.classList.toggle('sel',Q.sel===i);e.classList.toggle('gone',Q.gone.includes(i));e.classList.remove('hit')})}
-Object.defineProperty(window,'Q',{get:()=>Q});window.curQ=curQ;
+Object.defineProperty(window,'Q',{get:()=>Q});Object.defineProperty(window,'WS',{get:()=>WS});window.curQ=curQ;
 setInterval(()=>{const c=$('#mclock');if(c&&Q&&!Q.done)c.textContent=((now()-Q.t0+Q.pen)/1000).toFixed(1)+'s'},100);
 function bindQuiz(){const c=$('#fcard');if(!c)return;let x0=null,dx=0;
   c.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;dx=0;c.style.transition='none'},{passive:true});
   c.addEventListener('touchmove',e=>{if(x0==null)return;dx=e.touches[0].clientX-x0;c.style.transform=`translateX(${dx}px) rotate(${dx/30}deg)`;c.classList.toggle('lean-r',dx>40);c.classList.toggle('lean-l',dx<-40)},{passive:true});
   c.addEventListener('touchend',()=>{if(x0==null)return;x0=null;c.style.transition='';c.style.transform='';c.classList.remove('lean-r','lean-l');if(Math.abs(dx)>90){c.dataset.swiped=1;fcSort(dx>0?1:0)}},{passive:true})}
+
+/* ---------- sentence writing ---------- */
+let WS=null;S.wlisten=LS.get('dl.wlisten',false);S.wstat=LS.get('dl.wstat',{n:0,sum:0});
+const WRG=new RegExp(WRE.source,'g');
+const wtoks=s=>String(s||'').match(WRG)||[];
+function writePool(){const out=[];for(const t of allTexts()){const p=S.prog[t.id];if(!p||p.max==null&&!p.done)continue;const n=p.done?t.s.length:Math.min(t.s.length,(p.max||0)+1);
+  for(let i=0;i<n;i++)if(wtoks(t.s[i][0]).length>=2)out.push({tid:t.id,i,nl:t.s[i][0],en:t.s[i][1],at:p.at||0})}return out}
+function startWrite(tid){let pool=tid?(()=>{const t=getText(tid);return t.s.map((p,i)=>({tid,i,nl:p[0],en:p[1]})).filter(x=>wtoks(x.nl).length>=2)})():writePool();if(!pool.length)return toast('Read a text first');
+  if(!tid){pool.sort((a,b)=>(b.at-a.at)||Math.random()-.5);pool=pool.slice(0,30)}
+  WS={tid:tid||null,items:shuf(pool).slice(0,5).map(x=>({...x,val:'',hints:new Set(),done:null})),i:0,fin:false};open({name:'write'});setTimeout(wFocusPlay,350)}
+const wCur=()=>WS&&WS.items[WS.i];
+function wCmp(a,b){if(a==null)return 'miss';const x=a.toLowerCase(),y=b.toLowerCase();if(x===y)return 'ok';const n=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’`]/g,"'");return n(x)===n(y)?'acc':'bad'}
+function wPlay(slow){const it=wCur();if(!it)return;const t=getText(it.tid),k=akey(t,it.i);
+  if(k){unlockAudio();try{speechSynthesis.cancel()}catch(e){}WA.onended=null;WA.src='audio/'+k+'.mp3';WA.playbackRate=slow?.7:S.rate;try{WA.preservesPitch=true}catch(e){}WA.play().catch(()=>sayWord(it.nl,slow?.6:S.rate));return}
+  sayWord(it.nl,slow?.6:S.rate)}
+function wFocusPlay(){if(!WS||WS.fin)return;if(S.wlisten)wPlay();const a=$('#win');if(a&&!wCur().done)a.focus()}
+function wBack(val,it){const tg=wtoks(it.nl),parts=[];let m,last=0,k=0;WRG.lastIndex=0;const ended=/\s$/.test(val)||!!it.done;
+  while((m=WRG.exec(val))){parts.push(esc(val.slice(last,m.index)));const complete=m.index+m[0].length<val.length||it.done;const st=complete?wCmp(m[0],tg[k]??'\u0000'):'';
+    parts.push(`<span class="${st?'w-'+st:''}${it.hints.has(k)?' w-hint':''}">${esc(m[0])}</span>`);last=m.index+m[0].length;k++}
+  parts.push(esc(val.slice(last)));const typed=k-(ended||!val.trim()?0:1);const rest=tg.slice(Math.max(k,typed+1)).map(w=>'•'.repeat(Math.min(w.length,9)));
+  if(!it.done&&rest.length)parts.push(`<span class="ghost">${val&&!ended?' ':''}${rest.join(' ')}</span>`);return parts.join('')+'\u200b'}
+function wState(it){const tg=wtoks(it.nl),u=wtoks(it.val);const ended=/\s$/.test(it.val);return tg.map((w,k)=>k<u.length&&(k<u.length-1||ended||it.done)?wCmp(u[k],w):'')}
+function writeHTML(){if(!WS)return '';const N=WS.items.length;
+  const top=`<div class="rv-top"><button class="nbtn" data-act="wquit" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span class="wdots">${WS.items.map((x,k)=>`<i class="${k<WS.i||WS.fin?'d':''}${k===WS.i&&!WS.fin?' c':''}"></i>`).join('')}</span><span class="n">${WS.fin?N:WS.i+1}/${N}</span></div>`;
+  if(WS.fin){const avg=Math.round(WS.items.reduce((a,x)=>a+(x.done?x.done.score:0),0)/N);
+    return top+`<div class="scroll res"><div class="resh"><span class="bigring" style="--p:${avg}"><b>${avg}%</b></span><h2>${avg>=90?'Uitstekend!':avg>=70?'Goed gedaan!':'Keep practicing'}</h2><p>Average accuracy over ${N} sentences</p></div>
+    <div class="list">${WS.items.map(x=>`<div class="row trm wsum"><div class="tx"><span class="h" lang="nl">${esc(x.nl)}</span><span class="s">${esc(x.en)}</span></div><span class="sc ${x.done&&x.done.score>=90?'g':x.done&&x.done.score>=60?'y':'r'}">${x.done?x.done.score:0}%</span></div>`).join('')}</div>
+    <div class="stack"><button class="btn" data-act="wagain">Write 5 more</button><button class="btn gray" data-act="wquit">Done</button></div></div>`}
+  const it=wCur(),tg=wtoks(it.nl),st=wState(it),nDone=st.filter(Boolean).length,d=it.done;
+  return top+`<div class="wbody${WS.anim?' enter':''}">
+   <div class="wchip"><span>${S.wlisten?'Write what you hear':'Translate into Dutch'}</span><button data-act="wmode">${S.wlisten?'Show English instead':'Try listening instead'}</button></div>
+   ${S.wlisten&&!d?`<div class="wprompt lis"><button class="listen" data-act="wplay" aria-label="Play">${I.spk}</button><button class="slow" data-act="wslow">Slow</button></div>`:`<div class="wprompt">${esc(it.en)}</div>`}
+   <div class="wbox${d?' chk':''}"><div class="wback" id="wback" aria-hidden="true" lang="nl">${wBack(it.val,it)}</div><textarea id="win" lang="nl" rows="1" autocomplete="off" autocapitalize="sentences" autocorrect="off" spellcheck="false" aria-label="Your Dutch sentence"${d?' readonly':''}>${esc(it.val)}</textarea></div>
+   <div class="wmeta"><span id="wcount">${nDone} of ${tg.length} words</span><span class="wpips" id="wpips">${st.map(s=>`<i class="${s?'p-'+s:''}"></i>`).join('')}</span></div>
+   ${d?`<div class="wres"><div class="wsc ${d.score>=90?'g':d.score>=60?'y':'r'}"><b>${d.score}%</b><span>${d.claude?esc(d.claude):d.score===100?'Perfect':d.score>=90?'Almost perfect':'Correct sentence:'}</span></div>
+     <p class="wans" lang="nl">${(()=>{let j=-1;return toks(it.nl).map(k=>{if(!k.w)return esc(k.t);j++;const s=st[j]||'miss';return `<span class="a-${s}">${esc(k.t)}</span>`}).join('')})()}</p>
+     ${S.wlisten?`<p class="wen">${esc(it.en)}</p>`:''}</div>`
+   :`<div class="wtools"><button data-act="whint">${QI.hint}Hint</button><button data-act="wundo">${QI.undo}Undo</button><button data-act="wclear">${QI.clear}Clear</button><button data-act="wplay">${I.spk}Play</button></div>
+     <div class="wkeys" role="group" aria-label="Accented letters">${['é','ë','è','ï','ö','ü','ó','á','’'].map(c=>`<button data-key="${c}" tabindex="-1">${c}</button>`).join('')}</div>`}
+  </div>
+  <div class="showa${d&&d.score<100&&sample&&!d.claude?' two':''}">${d?`${d.score<100&&sample&&!d.claude?`<button class="btn gray" data-act="wask"${d.busy?' disabled':''}>${d.busy?'Checking…':'Is mine OK?'}</button>`:''}<button class="btn" data-act="wnext">${WS.i+1<WS.items.length?'Next sentence':'See results'}</button>`:`<button class="btn" data-act="wcheck">Check</button>`}</div>`}
+function wInput(){const it=wCur(),a=$('#win');if(!it||!a||it.done)return;it.val=a.value;$('#wback').innerHTML=wBack(it.val,it);const st=wState(it),tg=wtoks(it.nl);
+  $('#wcount').textContent=`${st.filter(Boolean).length} of ${tg.length} words`;$('#wpips').innerHTML=st.map(s=>`<i class="${s?'p-'+s:''}"></i>`).join('');
+  const u=wtoks(it.val);if(u.length===tg.length&&u.every((w,k)=>wCmp(w,tg[k])==='ok')&&u[u.length-1].length===tg[tg.length-1].length){clearTimeout(WS.tm);WS.tm=setTimeout(()=>{if(wCur()===it&&!it.done&&it.val===a.value)wCheck()},450)}}
+function wCheck(){const it=wCur();if(!it||it.done)return;const a=$('#win');if(a)it.val=a.value;if(!it.val.trim()){a&&a.focus();return}
+  it.done={score:0};const st=wState(it);const tg=wtoks(it.nl);let pts=0;st.forEach((s,k)=>{if(it.hints.has(k))return;pts+=s==='ok'?1:s==='acc'?.75:0});
+  const extra=Math.max(0,wtoks(it.val).length-tg.length);it.done.score=Math.max(0,Math.round((pts-extra*.5)/tg.length*100));
+  S.wstat.n++;S.wstat.sum+=it.done.score;LS.set('dl.wstat',S.wstat);logDay('r');render();wPlay()}
+function wNext(){clearTimeout(WS.tm);if(WS.i+1>=WS.items.length){WS.fin=true;render();return}WS.i++;WS.anim=1;render();WS.anim=0;setTimeout(wFocusPlay,250)}
+function wHint(){const it=wCur();const tg=wtoks(it.nl),u=wtoks(it.val);let j=0;while(j<u.length&&j<tg.length&&wCmp(u[j],tg[j])!=='bad'&&(j<u.length-1||/\s$/.test(it.val)))j++;
+  if(j>=tg.length)return;it.hints.add(j);it.val=tg.slice(0,j+1).map((w,k)=>k<u.length&&k<j?u[k]:w).join(' ')+(j+1<tg.length?' ':'');wSync()}
+function wSync(){const a=$('#win');if(!a)return;a.value=wCur().val;wInput();a.focus();a.setSelectionRange(a.value.length,a.value.length)}
+async function wAsk(){const it=wCur(),d=it&&it.done;if(!d||!sample||d.busy)return;d.busy=true;render();
+  try{const r=await sample.json(`You are a Dutch teacher. English sentence: ${JSON.stringify(it.en)}. Reference Dutch: ${JSON.stringify(it.nl)}. The learner wrote: ${JSON.stringify(it.val)}.
+Is the learner's sentence a correct and natural Dutch translation of the English (word order and wording may differ from the reference)? Return JSON only: {"ok": true or false, "note": one short English sentence: if ok, say so; if not, name the main mistake}`,{modelTier:'default'});
+    if(r&&r.ok){d.score=100}d.claude=String((r&&r.note)||'').slice(0,200)||(r&&r.ok?'Your version is correct too.':'')}catch(e){toast('Could not check right now')}d.busy=false;if(wCur()===it)render()}
 
 /* ---------- sheets ---------- */
 const sheetOpen=()=>$('#sheet').classList.contains('on');
@@ -868,12 +977,26 @@ function act(a,T){switch(a){
   case 'qoverride':{Q.right++;const id=curQ().w.id;const k=Q.wrong.lastIndexOf(id);if(k>=0)Q.wrong.splice(k,1);Q.ans.ok=true;return qnext()}
   case 'qmiss':{const m=Q.mode==='cards'?Q.learn.slice():[...new Set(Q.wrong)];const md=Q.mode==='test'?'mc':Q.mode;return startQuiz(Q.sid,md,m)}
   case 'qagain':return startQuiz(Q.sid,Q.mode);
+  case 'wstart':return startWrite();
+  case 'wtext':return startWrite(S.route.text.id);
+  case 'wquit':{const tid=WS&&WS.tid;WS=null;if(tid){const t=getText(tid);S.route={name:'reader',text:t,start:t.s.length};return render('pop')}S.route=null;S.tab='review';return render('pop')}
+  case 'wagain':return startWrite(WS&&WS.tid);
+  case 'wmode':S.wlisten=!S.wlisten;LS.set('dl.wlisten',S.wlisten);render();if(S.wlisten&&!wCur().done)wPlay();{const a=$('#win');if(a&&!wCur().done)a.focus()}return;
+  case 'wplay':return wPlay();
+  case 'wslow':return wPlay(true);
+  case 'whint':return wHint();
+  case 'wundo':{const it=wCur();it.val=it.val.replace(/\S+\s*$/,'');return wSync()}
+  case 'wclear':wCur().val='';return wSync();
+  case 'wcheck':return wCheck();
+  case 'wnext':return wNext();
+  case 'wask':return wAsk();
 }}
 document.addEventListener('click',e=>{if(e.target.id==='scrim')return closeSheet();const enp=e.target.closest('.blur .en');if(enp){enp.parentElement.classList.toggle('rev');return}const T=e.target.closest('button,[data-word],.w,[data-act],[data-set-open]');if(!T)return;const d=T.dataset;
   if(d.tab)return setTab(d.tab);
   if(d.tabgo)return setTab(d.tabgo);
   if(T.id==='play'){if(S.playing)return stopAll();const t=S.route.text,i=slideNow();return playFrom(i>=t.s.length?0:i)}
   if(d.sayw){e.stopPropagation();return sayWord(d.sayw)}
+  if(d.key){const a=$('#win');if(a&&!a.readOnly){const p=a.selectionStart??a.value.length,q=a.selectionEnd??p;a.value=a.value.slice(0,p)+d.key+a.value.slice(q);a.focus();a.setSelectionRange(p+1,p+1);wInput()}return}
   if(d.star){e.stopPropagation();starWord(d.star,d.sid);const on=!!S.words[d.star];T.classList.toggle('on',on);T.setAttribute('aria-pressed',on);return}
   if(d.act)return act(d.act,T);
   if(d.wtab){S.wtab=d.wtab;LS.set('dl.wtab',S.wtab);document.querySelectorAll('[data-wtab]').forEach(b=>b.setAttribute('aria-pressed',b===T));setTimeout(()=>render('fade'),180);return}
@@ -899,6 +1022,7 @@ document.addEventListener('click',e=>{if(e.target.id==='scrim')return closeSheet
 document.addEventListener('keydown',e=>{const tg=e.target.tagName;
   if(e.key==='Escape'&&sheetOpen())return closeSheet();
   if((e.key==='Enter'||e.key===' ')&&(e.target.classList.contains('w')||e.target.dataset.word)){e.preventDefault();e.target.click();return}
+  if(e.target.id==='win'&&e.key==='Enter'){e.preventDefault();return wCur()&&wCur().done?wNext():wCheck()}
   if(e.target.id==='qin'&&e.key==='Enter'){e.preventDefault();return Q&&Q.ans?qnext():check()}
   if(/INPUT|TEXTAREA|SELECT/.test(tg)||sheetOpen())return;
   const r=S.route;
@@ -915,11 +1039,12 @@ document.addEventListener('change',e=>{const id=e.target.id;
   if(id==='setAuto'){S.auto=e.target.checked;LS.set('dl.auto',S.auto)}
   if(id==='setMode'){S.mode=e.target.checked?'one':'all';LS.set('dl.mode',S.mode)}
   if(id==='setVoice'){S.voice=e.target.value;LS.set('dl.voice',S.voice);stopAll()}});
-document.addEventListener('input',e=>{if(e.target.id==='addBody')LS.set('dl.draft',e.target.value);if(e.target.id==='q'){S.q=e.target.value;$('#wl').innerHTML=wordRows()}if(e.target.id==='spdr')setRate(+e.target.value)});
+document.addEventListener('input',e=>{if(e.target.id==='addBody')LS.set('dl.draft',e.target.value);if(e.target.id==='q'){S.q=e.target.value;$('#wl').innerHTML=wordRows()}if(e.target.id==='spdr')setRate(+e.target.value);if(e.target.id==='win')wInput()});
 {let y0=null;const s=$('#sheet');
  s.addEventListener('touchstart',e=>{y0=s.scrollTop<=0?e.touches[0].clientY:null},{passive:true});
  s.addEventListener('touchmove',e=>{if(y0==null)return;const dy=e.touches[0].clientY-y0;if(dy>0){s.style.transition='none';s.style.transform=`translateY(${dy}px)`}},{passive:true});
  s.addEventListener('touchend',e=>{if(y0==null)return;const dy=e.changedTouches[0].clientY-y0;y0=null;s.style.transition='';s.style.transform='';if(dy>90)closeSheet()})}
+document.addEventListener('pointerdown',e=>{if(e.target.closest('.wkeys button,.wtools button'))e.preventDefault()});
 $('#app').addEventListener('scroll',e=>{if(e.target.scrollTop)e.target.scrollTop=0});
 render();
 }
